@@ -21,9 +21,13 @@ async def rate_limit_handler(request: Request, exc: RateLimitExceeded):
     )
 
 
+# Support comma-separated FRONTEND_URL for multiple origins
+# e.g. FRONTEND_URL=https://oumaa.vercel.app,http://localhost:3000
+allowed_origins = [o.strip() for o in settings.FRONTEND_URL.split(",") if o.strip()]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[settings.FRONTEND_URL],
+    allow_origins=allowed_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
