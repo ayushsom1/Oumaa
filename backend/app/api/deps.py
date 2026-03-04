@@ -9,7 +9,7 @@ from app.core.supabase import supabase as sb
 
 security = HTTPBearer()
 
-ALLOWED_ALGORITHMS = ["HS256", "RS256"]
+ALLOWED_ALGORITHMS = ["HS256", "RS256", "ES256"]
 JWKS_CACHE_TTL = 3600  # 1 hour
 
 _jwks_client: PyJWKClient | None = None
