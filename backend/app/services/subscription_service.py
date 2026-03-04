@@ -25,6 +25,8 @@ class SubscriptionService:
         return {"subscribed": False}
 
     def has_active_subscription(self, user_id: str, room_type: str) -> bool:
+        if room_type == "me":
+            return True  # Me Room is free for all users
         status = self.get_user_subscription_status(user_id, room_type)
         return status["subscribed"]
 
@@ -36,7 +38,9 @@ class SubscriptionService:
             .eq("status", "active")
             .execute()
         )
-        return list({sub["subscription_plans"]["room_type"] for sub in result.data})
+        types = {sub["subscription_plans"]["room_type"] for sub in result.data}
+        types.add("me")  # Me Room is free for all users
+        return list(types)
 
     def activate_subscription(
         self,
