@@ -1,0 +1,118 @@
+import time
+import httpx
+import jwt
+from jwt import PyJWKClient, InvalidTokenError
+from fastapi import Depends, HTTPException, status
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from app.core.config import settings
+from app.core.supabase import supabase as sb
+
+security = HTTPBearer()
+
+ALLOWED_ALGORITHMS = ["HS256", "RS256"]
+JWKS_CACHE_TTL = 3600  # 1 hour
+
+_jwks_client: PyJWKClient | None = None
+_jwks_client_created_at: float = 0
+
+
+def _get_jwks_client() -> PyJWKClient:
+    global _jwks_client, _jwks_client_created_at
+    now = time.time()
+    if _jwks_client is None or (now - _jwks_client_created_at) > JWKS_CACHE_TTL:
+        url = f"{settings.SUPABASE_URL}/auth/v1/.well-known/jwks.json"
+        _jwks_client = PyJWKClient(url)
+        _jwks_client_created_at = now
+    return _jwks_client
+
+
+def _decode_token(token: str) -> dict:
+    """Decode and verify a Supabase JWT. Enforces a fixed set of allowed algorithms."""
+    header = jwt.get_unverified_header(token)
+    alg = header.get("alg", "HS256")
+
+    if alg not in ALLOWED_ALGORITHMS:
+        raise InvalidTokenError(f"Unsupported algorithm: {alg}")
+
+    if alg == "HS256":
+        key = settings.SUPABASE_JWT_SECRET
+    else:
+        jwks_client = _get_jwks_client()
+        signing_key = jwks_client.get_signing_key_from_jwt(token)
+        key = signing_key.key
+
+    return jwt.decode(
+        token,
+        key,
+        algorithms=ALLOWED_ALGORITHMS,
+        audience="authenticated",
+    )
+
+
+def _get_user_role(user_id: str) -> str:
+    """Fetch app role from profiles table."""
+    profile = (
+        sb.table("profiles")
+        .select("role")
+        .eq("id", user_id)
+        .maybe_single()
+        .execute()
+    )
+    if profile and profile.data and profile.data.get("role"):
+        return profile.data["role"]
+    return "user"
+
+
+async def get_current_user(
+    credentials: HTTPAuthorizationCredentials = Depends(security),
+) -> dict:
+    token = credentials.credentials
+    try:
+        payload = _decode_token(token)
+        user_id: str | None = payload.get("sub")
+        if user_id is None:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Invalid token: missing subject",
+            )
+
+        app_role = _get_user_role(user_id)
+
+        return {
+            "id": user_id,
+            "email": payload.get("email"),
+            "role": app_role,
+        }
+    except InvalidTokenError:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid or expired token",
+        )
+
+
+def verify_token(token: str) -> dict | None:
+    """Verify a JWT token and return user dict. Used for SSE/WebSocket where headers aren't available."""
+    try:
+        payload = _decode_token(token)
+        user_id: str | None = payload.get("sub")
+        if user_id is None:
+            return None
+
+        app_role = _get_user_role(user_id)
+
+        return {
+            "id": user_id,
+            "email": payload.get("email"),
+            "role": app_role,
+        }
+    except InvalidTokenError:
+        return None
+
+
+async def require_admin(user: dict = Depends(get_current_user)) -> dict:
+    if user["role"] != "admin":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Admin access required",
+        )
+    return user

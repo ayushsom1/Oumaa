@@ -1,0 +1,77 @@
+@import "tailwindcss";
+
+:root {
+  --background: #f5f4f0;
+  --foreground: #111827;
+  --card: #ffffff;
+  --border: #e5e7eb;
+  --muted: #6b7280;
+  --primary: #111827;
+  --primary-foreground: #ffffff;
+  --neon-gold: #d4a843;
+  --neon-gold-bright: #f0c95c;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-border: var(--border);
+  --color-muted: var(--muted);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-neon-gold: var(--neon-gold);
+  --color-neon-gold-bright: var(--neon-gold-bright);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-serif: var(--font-serif);
+}
+
+* {
+  border-color: var(--border);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans), system-ui, sans-serif;
+}
+
+/* Neon glow animation for room card icons */
+@keyframes neon-pulse {
+  0%, 100% {
+    filter: drop-shadow(0 0 6px rgba(212, 168, 67, 0.6))
+            drop-shadow(0 0 14px rgba(212, 168, 67, 0.3));
+  }
+  50% {
+    filter: drop-shadow(0 0 10px rgba(240, 201, 92, 0.8))
+            drop-shadow(0 0 24px rgba(212, 168, 67, 0.5));
+  }
+}
+
+.neon-icon {
+  animation: neon-pulse 3s ease-in-out infinite;
+}
+
+/* Subtle fade-in for sections */
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-up {
+  animation: fade-up 0.7s ease-out both;
+}
+
+/* Staggered delays */
+.delay-100 { animation-delay: 0.1s; }
+.delay-200 { animation-delay: 0.2s; }
+.delay-300 { animation-delay: 0.3s; }
+.delay-400 { animation-delay: 0.4s; }
+.delay-500 { animation-delay: 0.5s; }
