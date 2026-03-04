@@ -212,7 +212,7 @@ export default function DashboardPage() {
       {/* Room grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {roomTypes.map((rt) => {
-          const hasAccess = isAdmin || subscribedRoomTypes.includes(rt.type);
+          const hasAccess = isAdmin || rt.type === "me" || subscribedRoomTypes.includes(rt.type);
           const isLoading =
             enterRoom.isPending && enterRoom.variables === rt.type;
 
@@ -300,7 +300,7 @@ export default function DashboardPage() {
       </div>
 
       {/* Empty state */}
-      {!isAdmin && subscribedRoomTypes.length === 0 && (
+      {false && !isAdmin && subscribedRoomTypes.length === 0 && (
         <div className="mt-8 text-center py-12 bg-white rounded-2xl border border-gray-100 shadow-sm">
           <div className="w-12 h-12 rounded-full bg-gray-50 border border-gray-100 flex items-center justify-center mx-auto mb-4">
             <svg
