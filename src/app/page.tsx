@@ -63,7 +63,7 @@ export default function Home() {
             imageSrc="/images/me-room.webp"
           />
           <RoomShowcaseCard
-            title="Us 2."
+            title="Us Room."
             description="For two people to talk, understand each other, and build their relationship with clarity."
             imageSrc="/images/us-room.png"
           />

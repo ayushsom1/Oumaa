@@ -1,5 +1,4 @@
 import Image from "next/image";
-import Link from "next/link";
 import { Navbar } from "@/components/landing/Navbar";
 import { Footer } from "@/components/landing/Footer";
 
@@ -147,36 +146,6 @@ export default function AboutPage() {
           </div>
         </section>
       </div>
-
-      {/* ── The people behind OUMAA ── */}
-      <section className="border-t border-border/50 py-20 px-6 text-center">
-        <h2 className="font-serif text-3xl sm:text-4xl text-foreground mb-3">
-          The people behind OUMAA
-        </h2>
-        <p className="text-lg sm:text-xl font-semibold text-muted max-w-xl mx-auto leading-snug mb-10">
-          Built by a founder-led team, supported by experienced advisors and early
-          supporters.
-        </p>
-
-        <div className="flex items-center justify-center gap-4 flex-wrap">
-          <Link
-            href="/team"
-            className="inline-flex items-center justify-center px-8 py-2.5 rounded-full
-                       bg-foreground text-primary-foreground text-xs tracking-widest uppercase
-                       hover:bg-foreground/90 transition-all duration-300"
-          >
-            Our Team
-          </Link>
-          <Link
-            href="/contact"
-            className="inline-flex items-center justify-center px-8 py-2.5 rounded-full
-                       border border-foreground/30 text-foreground text-xs tracking-widest uppercase
-                       hover:border-foreground/60 hover:bg-foreground/5 transition-all duration-300"
-          >
-            Collaborate with us
-          </Link>
-        </div>
-      </section>
 
       <Footer />
     </div>

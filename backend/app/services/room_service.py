@@ -54,19 +54,22 @@ class RoomService:
         """Get existing room of this type for the user, or create one. One room per type per user."""
         default_names = {"me": "My AI Chat", "us": "Group Chat", "coach": "Coaching Session"}
 
-        # Check if user already owns a room of this type
+        # Direct query: find room of this type owned by user (much faster than fetching all rooms)
         existing = (
-            supabase.table("room_members")
-            .select("room_id, role, rooms(*)")
-            .eq("user_id", user_id)
-            .eq("role", "owner")
+            supabase.table("rooms")
+            .select("*, room_members!inner(role)")
+            .eq("room_members.user_id", user_id)
+            .eq("room_members.role", "owner")
+            .eq("type", room_type)
+            .eq("status", "active")
+            .maybe_single()
             .execute()
         )
-        for membership in existing.data:
-            room = membership.get("rooms")
-            if room and room.get("type") == room_type and room.get("status") == "active":
-                room["my_role"] = membership["role"]
-                return room
+        if existing and existing.data:
+            room = existing.data
+            room.pop("room_members", None)
+            room["my_role"] = "owner"
+            return room
 
         # Create new room — unique constraint on (created_by, type) prevents duplicates
         try:

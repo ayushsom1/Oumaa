@@ -117,6 +117,127 @@ async def list_all_rooms(user: dict = Depends(require_admin)):
     return result.data
 
 
+@router.get("/admin/users")
+async def list_all_users(
+    user: dict = Depends(require_admin),
+    page: int = 1,
+    per_page: int = 50,
+):
+    """Admin endpoint: list all users with subscription info."""
+    offset = (page - 1) * per_page
+
+    # Get total count
+    count_result = supabase.table("profiles").select("id", count="exact").execute()
+    total = count_result.count or 0
+
+    # Get users with pagination
+    result = (
+        supabase.table("profiles")
+        .select("id, email, display_name, role, avatar_url, created_at")
+        .order("created_at", desc=True)
+        .range(offset, offset + per_page - 1)
+        .execute()
+    )
+
+    # Fetch active subscriptions for these users
+    user_ids = [u["id"] for u in result.data]
+    if user_ids:
+        subs = (
+            supabase.table("subscriptions")
+            .select("user_id, status, subscription_plans(room_type, name)")
+            .eq("status", "active")
+            .in_("user_id", user_ids)
+            .execute()
+        )
+        # Group subscriptions by user_id
+        sub_map: dict[str, list[str]] = {}
+        for s in subs.data:
+            uid = s["user_id"]
+            rt = s.get("subscription_plans", {}).get("room_type", "")
+            sub_map.setdefault(uid, []).append(rt)
+
+        for u in result.data:
+            u["subscribed_rooms"] = sub_map.get(u["id"], [])
+    else:
+        for u in result.data:
+            u["subscribed_rooms"] = []
+
+    return {"users": result.data, "total": total, "page": page, "per_page": per_page}
+
+
+class UpdateUserRoleRequest(BaseModel):
+    role: str
+
+
+@router.put("/admin/users/{user_id}/role")
+async def update_user_role(
+    user_id: str, body: UpdateUserRoleRequest, user: dict = Depends(require_admin)
+):
+    """Admin endpoint: update a user's role."""
+    if body.role not in ("user", "admin"):
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid role")
+    supabase.table("profiles").update({"role": body.role}).eq("id", user_id).execute()
+    return {"status": "updated", "user_id": user_id, "role": body.role}
+
+
+@router.get("/admin/analytics/messages")
+async def get_room_analytics(
+    user: dict = Depends(require_admin),
+    room_id: str = "",
+    room_type: str = "",
+    page: int = 1,
+    per_page: int = 50,
+):
+    """Admin endpoint: view messages (questions and AI responses) for analytics."""
+    offset = (page - 1) * per_page
+
+    query = supabase.table("messages").select(
+        "id, room_id, user_id, content, is_ai_response, ai_model_used, ai_tokens_used, response_time_ms, created_at, rooms!inner(type, name)",
+        count="exact",
+    )
+
+    if room_id:
+        query = query.eq("room_id", room_id)
+    if room_type:
+        query = query.eq("rooms.type", room_type)
+
+    result = (
+        query.order("created_at", desc=True)
+        .range(offset, offset + per_page - 1)
+        .execute()
+    )
+
+    total = result.count or 0
+
+    # Flatten room info and add user email
+    messages = []
+    user_ids_set = set()
+    for msg in result.data:
+        room_info = msg.pop("rooms", {})
+        msg["room_type"] = room_info.get("type")
+        msg["room_name"] = room_info.get("name")
+        if msg.get("user_id"):
+            user_ids_set.add(msg["user_id"])
+        messages.append(msg)
+
+    # Fetch user emails
+    if user_ids_set:
+        profiles = (
+            supabase.table("profiles")
+            .select("id, email, display_name")
+            .in_("id", list(user_ids_set))
+            .execute()
+        )
+        email_map = {p["id"]: p.get("display_name") or p.get("email") for p in profiles.data}
+        for msg in messages:
+            msg["user_name"] = email_map.get(msg.get("user_id"), "AI") if msg.get("user_id") else "AI"
+    else:
+        for msg in messages:
+            msg["user_name"] = "AI"
+
+    return {"messages": messages, "total": total, "page": page, "per_page": per_page}
+
+
 @router.get("/{room_id}")
 async def get_room(room_id: str, user: dict = Depends(get_current_user)):
     room = room_service.get_room(room_id, user["id"])

@@ -36,8 +36,8 @@ function RoomFeatureCard({
       <Link
         href="/login"
         className="mt-6 block w-full text-center py-2.5 rounded-full
-                   bg-[#3d9951] text-white text-sm font-medium tracking-wide
-                   hover:bg-[#358545] transition-colors"
+                   bg-[#2563eb] text-white text-sm font-medium tracking-wide
+                   hover:bg-[#1d4ed8] transition-colors"
       >
         Login to Continue
       </Link>
@@ -82,7 +82,7 @@ export default function RoomsPage() {
             imageSrc="/images/me-room.webp"
           />
           <RoomShowcaseCard
-            title="Us 2."
+            title="Us Room."
             description="For two people to talk. Invite your person to understand each other, and build their relationship with clarity."
             imageSrc="/images/us-room.png"
           />

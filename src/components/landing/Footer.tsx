@@ -24,6 +24,11 @@ export function Footer() {
                 How It Works
               </Link>
             </li>
+            <li>
+              <Link href="/corporate" className="hover:text-foreground transition-colors">
+                Corporate
+              </Link>
+            </li>
           </ul>
         </div>
 
