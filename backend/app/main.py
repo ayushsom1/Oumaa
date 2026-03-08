@@ -9,7 +9,7 @@ from app.api import auth, rooms, subscriptions, knowledge
 
 limiter = Limiter(key_func=get_remote_address)
 
-app = FastAPI(title="Oumaa API", version="0.1.0")
+app = FastAPI(title="Oumaa API", version="0.2.0")
 app.state.limiter = limiter
 
 
