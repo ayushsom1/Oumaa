@@ -33,7 +33,7 @@ export function MessageBubble({ role, content }: Props) {
       {!isUser && <AIAvatar />}
 
       <div
-        className={`max-w-[72%] px-4 py-2.5 rounded-2xl text-sm leading-relaxed whitespace-pre-wrap ${
+        className={`max-w-[85%] sm:max-w-[72%] px-3 sm:px-4 py-2.5 rounded-2xl text-sm leading-relaxed whitespace-pre-wrap ${
           isUser
             ? "bg-[#111827] text-white rounded-br-sm"
             : "bg-white text-gray-800 border border-gray-200 rounded-bl-sm shadow-sm"

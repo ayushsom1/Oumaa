@@ -132,7 +132,7 @@ function PendingInvitations() {
         {invitations.map((inv) => (
           <div
             key={inv.id}
-            className="flex items-center justify-between p-4 bg-white rounded-2xl border border-amber-200 shadow-sm"
+            className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 bg-white rounded-2xl border border-amber-200 shadow-sm"
           >
             <div className="flex items-center gap-3">
               <div className="w-9 h-9 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center flex-shrink-0">

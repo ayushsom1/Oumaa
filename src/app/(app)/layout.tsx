@@ -288,7 +288,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           </span>
         </header>
 
-        <main className="flex-1 p-6 max-w-6xl w-full mx-auto">{children}</main>
+        <main className="flex-1 p-3 sm:p-6 max-w-6xl w-full mx-auto">{children}</main>
       </div>
 
       <InvitationToasts />

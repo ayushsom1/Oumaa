@@ -58,26 +58,26 @@ function RoomHeader({
   const meta = roomMeta[room.type] ?? { label: room.type, badge: room.type, badgeBg: "bg-gray-50 text-gray-600 border-gray-100" };
 
   return (
-    <div className="flex items-center justify-between mb-4">
-      <div className="flex items-center gap-3">
+    <div className="flex items-center justify-between mb-3 sm:mb-4 gap-2">
+      <div className="flex items-center gap-2 sm:gap-3 min-w-0">
         <Link
           href="/dashboard"
-          className="flex items-center justify-center w-8 h-8 rounded-lg border border-gray-200 bg-white hover:bg-gray-50 text-gray-500 hover:text-gray-700 transition-colors"
+          className="flex items-center justify-center w-8 h-8 rounded-lg border border-gray-200 bg-white hover:bg-gray-50 text-gray-500 hover:text-gray-700 transition-colors flex-shrink-0"
         >
           <BackIcon />
         </Link>
-        <div>
+        <div className="min-w-0">
           <div className="flex items-center gap-2">
-            <h1 className="text-base font-semibold text-gray-900">{room.name}</h1>
+            <h1 className="text-sm sm:text-base font-semibold text-gray-900 truncate">{room.name}</h1>
             <span
-              className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${meta.badgeBg}`}
+              className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border flex-shrink-0 ${meta.badgeBg}`}
             >
               {meta.badge}
             </span>
           </div>
         </div>
       </div>
-      {actions && <div className="flex items-center gap-2">{actions}</div>}
+      {actions && <div className="flex items-center gap-2 flex-shrink-0">{actions}</div>}
     </div>
   );
 }
@@ -201,11 +201,11 @@ function UsRoomChat({ roomId }: { roomId: string }) {
         loading={messagesLoading}
         placeholder="Type a message... (use @ai to ask AI)"
         headerActions={
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
             {onlineUsers.length > 0 && (
               <div className="flex items-center gap-1.5">
                 <div className="flex -space-x-1">
-                  {onlineUsers.slice(0, 4).map((u) => (
+                  {onlineUsers.slice(0, 3).map((u) => (
                     <span
                       key={u.id}
                       title={u.name || u.email || "User"}
@@ -215,14 +215,14 @@ function UsRoomChat({ roomId }: { roomId: string }) {
                     </span>
                   ))}
                 </div>
-                <span className="text-[10px] text-gray-400">
+                <span className="hidden sm:inline text-[10px] text-gray-400">
                   {onlineUsers.length} online
                 </span>
               </div>
             )}
             <button
               onClick={() => setInviteOpen(true)}
-              className="text-xs font-medium text-gray-400 hover:text-gray-600 px-3 py-1.5 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors flex items-center gap-1.5"
+              className="text-xs font-medium text-gray-400 hover:text-gray-600 px-2 sm:px-3 py-1.5 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors flex items-center gap-1.5"
             >
               <svg
                 className="w-3 h-3"
@@ -237,7 +237,7 @@ function UsRoomChat({ roomId }: { roomId: string }) {
                   d="M19 7.5v3m0 0v3m0-3h3m-3 0h-3m-2.25-4.125a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zM4 19.235v-.11a6.375 6.375 0 0112.75 0v.109A12.318 12.318 0 0110.374 21c-2.331 0-4.512-.645-6.374-1.766z"
                 />
               </svg>
-              Invite
+              <span className="hidden sm:inline">Invite</span>
             </button>
           </div>
         }

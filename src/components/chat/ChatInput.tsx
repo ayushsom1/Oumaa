@@ -50,8 +50,8 @@ export function ChatInput({
   const canSend = trimmedLength > 0 && !overLimit && !disabled;
 
   return (
-    <div className="border-t border-gray-100 px-4 py-3 bg-white">
-      <div className="flex items-end gap-3 bg-[#f5f4f0] border border-gray-200 rounded-2xl px-4 py-2.5 focus-within:border-gray-300 focus-within:ring-2 focus-within:ring-gray-900/5 transition-all">
+    <div className="border-t border-gray-100 px-2.5 sm:px-4 py-2.5 sm:py-3 bg-white">
+      <div className="flex items-end gap-2 sm:gap-3 bg-[#f5f4f0] border border-gray-200 rounded-2xl px-3 sm:px-4 py-2.5 focus-within:border-gray-300 focus-within:ring-2 focus-within:ring-gray-900/5 transition-all">
         <textarea
           ref={textareaRef}
           value={value}
@@ -87,7 +87,7 @@ export function ChatInput({
         </button>
       </div>
       <div className="flex items-center justify-between mt-2 px-1">
-        <p className="text-[10px] text-gray-300">
+        <p className="text-[10px] text-gray-300 hidden sm:block">
           Enter to send &middot; Shift+Enter for new line
         </p>
         {trimmedLength > MAX_MESSAGE_LENGTH * 0.8 && (

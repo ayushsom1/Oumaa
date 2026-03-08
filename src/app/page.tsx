@@ -10,7 +10,7 @@ export default function Home() {
       <Navbar />
 
       {/* ── Hero Section ── */}
-      <section className="animate-fade-up flex flex-col items-center pt-16 pb-12 px-6">
+      <section className="animate-fade-up flex flex-col items-center pt-10 sm:pt-16 pb-10 sm:pb-12 px-4 sm:px-6">
         <Image
           src="/images/logo.png"
           alt="OUMAA"
@@ -39,7 +39,7 @@ export default function Home() {
       </section>
 
       {/* ── Description ── */}
-      <section className="animate-fade-up delay-200 text-center px-6 pb-16">
+      <section className="animate-fade-up delay-200 text-center px-4 sm:px-6 pb-12 sm:pb-16">
         <p className="text-lg sm:text-xl text-foreground/80 font-light tracking-wide max-w-xl mx-auto">
           Calm digital rooms for reflection, clarity, and a moment of pause.
         </p>
@@ -54,7 +54,7 @@ export default function Home() {
       {/* ── Room Cards ── */}
       <section
         id="rooms"
-        className="animate-fade-up delay-300 max-w-4xl mx-auto px-6 pb-24"
+        className="animate-fade-up delay-300 max-w-4xl mx-auto px-4 sm:px-6 pb-16 sm:pb-24"
       >
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-8">
           <RoomShowcaseCard
@@ -78,7 +78,7 @@ export default function Home() {
       {/* ── Bottom Message ── */}
       <section
         id="how-it-works"
-        className="animate-fade-up delay-400 text-center px-6 pb-20"
+        className="animate-fade-up delay-400 text-center px-4 sm:px-6 pb-16 sm:pb-20"
       >
         <div className="space-y-1 text-sm sm:text-base text-muted tracking-wide leading-loose">
           <p>You type.</p>

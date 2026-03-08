@@ -26,7 +26,7 @@ export function ChatContainer({
   headerActions,
 }: Props) {
   return (
-    <div className="flex flex-col h-[calc(100vh-8rem)] bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-sm">
+    <div className="flex flex-col h-[calc(100vh-10rem)] md:h-[calc(100vh-8rem)] bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-sm">
       {headerActions && (
         <div className="flex items-center justify-end px-5 py-3 border-b border-gray-100 bg-white">
           {headerActions}

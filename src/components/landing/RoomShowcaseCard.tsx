@@ -30,7 +30,7 @@ export function RoomShowcaseCard({
       <h3 className="mt-5 text-xl font-serif font-normal tracking-tight text-foreground">
         {title}
       </h3>
-      <p className="mt-2 text-sm leading-relaxed text-muted max-w-[260px]">
+      <p className="mt-2 text-sm leading-relaxed text-muted sm:max-w-[260px]">
         {description}
       </p>
     </div>

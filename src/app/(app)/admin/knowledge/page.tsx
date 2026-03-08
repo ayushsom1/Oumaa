@@ -180,7 +180,7 @@ export default function KnowledgeBasePage() {
             <label className="block text-xs font-semibold text-gray-600 mb-1.5">
               Room Type
             </label>
-            <div className="flex gap-2">
+            <div className="flex gap-2 flex-wrap">
               {(["me", "us", "coach"] as const).map((rt) => (
                 <button
                   key={rt}
@@ -279,11 +279,11 @@ export default function KnowledgeBasePage() {
 
       {/* Document list */}
       <div>
-        <div className="flex items-center justify-between mb-3">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-3 gap-2">
           <p className="text-[10px] font-semibold text-gray-400 uppercase tracking-widest">
             Documents ({documents?.length ?? 0})
           </p>
-          <div className="flex gap-1">
+          <div className="flex gap-1 flex-wrap">
             {filterTabs.map((tab) => (
               <button
                 key={tab.value}
@@ -361,7 +361,7 @@ export default function KnowledgeBasePage() {
               return (
                 <div
                   key={doc.id}
-                  className="flex items-center gap-4 bg-white border border-gray-100 rounded-xl px-5 py-3.5 shadow-sm"
+                  className="flex items-center gap-3 sm:gap-4 bg-white border border-gray-100 rounded-xl px-3 sm:px-5 py-3 sm:py-3.5 shadow-sm"
                 >
                   <div className="w-9 h-9 rounded-lg bg-gray-50 border border-gray-100 flex items-center justify-center flex-shrink-0">
                     <svg

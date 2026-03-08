@@ -80,7 +80,7 @@ export default function CorporatePage() {
       <Navbar />
 
       {/* ── Hero ── */}
-      <section className="pt-16 pb-10 px-6 text-center">
+      <section className="pt-10 sm:pt-16 pb-8 sm:pb-10 px-4 sm:px-6 text-center">
         <Image
           src="/images/logo.png"
           alt="OUMAA"
@@ -90,9 +90,9 @@ export default function CorporatePage() {
           priority
         />
 
-        <h1 className="font-serif text-3xl sm:text-[2.6rem] leading-tight tracking-tight text-foreground max-w-2xl mx-auto">
-          Turn employee stress into
-          <br />
+        <h1 className="font-serif text-2xl sm:text-3xl md:text-[2.6rem] leading-tight tracking-tight text-foreground max-w-2xl mx-auto">
+          Turn employee stress into{" "}
+          <span className="hidden sm:inline"><br /></span>
           steady performance.
         </h1>
         <p className="mt-3 text-lg sm:text-xl text-muted max-w-xl mx-auto leading-relaxed">
@@ -121,8 +121,8 @@ export default function CorporatePage() {
       </section>
 
       {/* ── Feature grid (8 pillars) ── */}
-      <section className="py-16 px-6">
-        <div className="max-w-3xl mx-auto grid grid-cols-4 gap-y-10 gap-x-6">
+      <section className="py-10 sm:py-16 px-4 sm:px-6">
+        <div className="max-w-3xl mx-auto grid grid-cols-2 sm:grid-cols-4 gap-y-8 sm:gap-y-10 gap-x-4 sm:gap-x-6">
           <FeaturePill icon={<BoltIcon />} label="High adoption" />
           <FeaturePill icon={<PeopleIcon />} label="De-escalation" />
           <FeaturePill icon={<BoltIcon />} label="Calmer teams" />
@@ -135,7 +135,7 @@ export default function CorporatePage() {
       </section>
 
       {/* ── Two cards ── */}
-      <section className="max-w-3xl mx-auto px-6 pb-16">
+      <section className="max-w-3xl mx-auto px-4 sm:px-6 pb-12 sm:pb-16">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
           {/* Pilot offer */}
           <div>
@@ -169,7 +169,7 @@ export default function CorporatePage() {
       </section>
 
       {/* ── Bottom pillars (4 icons) ── */}
-      <section className="py-14 px-6 border-t border-border/40">
+      <section className="py-10 sm:py-14 px-4 sm:px-6 border-t border-border/40">
         <div className="max-w-3xl mx-auto grid grid-cols-2 sm:grid-cols-4 gap-y-8 gap-x-6">
           <FeaturePill icon={<BoltIcon />} label="Scorecard" />
           <FeaturePill icon={<ShieldIcon />} label="Trust & Safety" />
@@ -179,31 +179,31 @@ export default function CorporatePage() {
       </section>
 
       {/* ── Stats row ── */}
-      <section className="py-16 px-6">
-        <div className="max-w-3xl mx-auto grid grid-cols-3 gap-6 text-center">
-          <div>
-            <p className="font-serif text-4xl sm:text-5xl text-foreground tracking-tight">
+      <section className="py-10 sm:py-16 px-4 sm:px-6">
+        <div className="max-w-3xl mx-auto grid grid-cols-1 sm:grid-cols-3 gap-6 sm:gap-6 text-center">
+          <div className="py-4 sm:py-0">
+            <p className="font-serif text-3xl sm:text-4xl md:text-5xl text-foreground tracking-tight">
               2&ndash;4 wks
             </p>
-            <p className="mt-2 text-sm text-muted">Time to pilot</p>
+            <p className="mt-1.5 sm:mt-2 text-sm text-muted">Time to pilot</p>
           </div>
-          <div>
-            <p className="font-serif text-4xl sm:text-5xl text-foreground tracking-tight">
+          <div className="py-4 sm:py-0 border-t sm:border-t-0 border-border/30">
+            <p className="font-serif text-3xl sm:text-4xl md:text-5xl text-foreground tracking-tight">
               4&ndash;8 wks
             </p>
-            <p className="mt-2 text-sm text-muted">Pilot length</p>
+            <p className="mt-1.5 sm:mt-2 text-sm text-muted">Pilot length</p>
           </div>
-          <div>
-            <p className="font-serif text-4xl sm:text-5xl text-foreground tracking-tight">
+          <div className="py-4 sm:py-0 border-t sm:border-t-0 border-border/30">
+            <p className="font-serif text-3xl sm:text-4xl md:text-5xl text-foreground tracking-tight">
               HR/L&amp;D
             </p>
-            <p className="mt-2 text-sm text-muted">Best owners</p>
+            <p className="mt-1.5 sm:mt-2 text-sm text-muted">Best owners</p>
           </div>
         </div>
       </section>
 
       {/* ── How it works + Three core rooms ── */}
-      <section className="max-w-3xl mx-auto px-6 pb-20">
+      <section className="max-w-3xl mx-auto px-4 sm:px-6 pb-14 sm:pb-20">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
           <div>
             <div className="aspect-[4/3] rounded-2xl bg-[#f0efeb] mb-5 flex items-center justify-center">
@@ -235,7 +235,7 @@ export default function CorporatePage() {
       </section>
 
       {/* ── Why try OUMAA as a pilot ── */}
-      <section className="max-w-3xl mx-auto px-6 pb-8">
+      <section className="max-w-3xl mx-auto px-4 sm:px-6 pb-8">
         <h3 className="font-semibold text-foreground text-base mb-2">
           Why try OUMAA as a pilot
         </h3>
@@ -247,8 +247,8 @@ export default function CorporatePage() {
       </section>
 
       {/* ── Built for trust card ── */}
-      <section className="max-w-3xl mx-auto px-6 pb-20">
-        <div className="rounded-2xl bg-[#f0efeb] aspect-[16/9] flex items-center justify-center mb-6">
+      <section className="max-w-3xl mx-auto px-4 sm:px-6 pb-14 sm:pb-20">
+        <div className="rounded-2xl bg-[#f0efeb] aspect-[4/3] sm:aspect-[16/9] flex items-center justify-center mb-6">
           <Image
             src="/images/logo.png"
             alt="OUMAA"
@@ -268,7 +268,7 @@ export default function CorporatePage() {
       </section>
 
       {/* ── Contact form CTA ── */}
-      <section className="py-20 px-6 text-center">
+      <section className="py-12 sm:py-20 px-4 sm:px-6 text-center">
         <h2 className="font-serif text-2xl sm:text-3xl text-foreground mb-2 tracking-tight">
           Ready to see OUMAA in action?
         </h2>

@@ -55,9 +55,9 @@ export function CreateRoomDialog({ open, onClose }: Props) {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center">
       <div className="absolute inset-0 bg-black/30" onClick={onClose} />
-      <div className="relative bg-white rounded-xl shadow-lg w-full max-w-md p-6 space-y-4 border border-gray-200">
+      <div className="relative bg-white rounded-t-xl sm:rounded-xl shadow-lg w-full sm:max-w-md p-5 sm:p-6 space-y-4 border border-gray-200">
         <h2 className="text-lg font-bold text-gray-900">Create a Room</h2>
 
         <div className="space-y-2">

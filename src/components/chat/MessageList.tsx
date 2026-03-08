@@ -22,7 +22,7 @@ export function MessageList({
   }, [messages.length, loading]);
 
   return (
-    <div className="flex-1 overflow-y-auto p-5 space-y-4 bg-[#fafaf8]">
+    <div className="flex-1 overflow-y-auto p-3 sm:p-5 space-y-3 sm:space-y-4 bg-[#fafaf8]">
       {messages.length === 0 && !loading && (
         <div className="flex flex-col items-center justify-center h-full text-center gap-3 select-none py-10">
           <div className="w-14 h-14 rounded-full bg-[#111827]/5 flex items-center justify-center">

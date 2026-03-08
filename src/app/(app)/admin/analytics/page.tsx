@@ -115,7 +115,7 @@ export default function AdminAnalyticsPage() {
       )}
 
       {/* Filters */}
-      <div className="flex gap-2 mb-6">
+      <div className="flex gap-2 mb-6 flex-wrap">
         {roomTypeFilter.map((f) => (
           <button
             key={f.value}
@@ -161,7 +161,7 @@ export default function AdminAnalyticsPage() {
             return (
               <div key={`${msg.id}-${i}`} className="bg-white border border-gray-100 rounded-2xl shadow-sm overflow-hidden">
                 {/* Header */}
-                <div className="flex items-center gap-3 px-5 py-3 border-b border-gray-50">
+                <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-3 px-3 sm:px-5 py-2.5 sm:py-3 border-b border-gray-50">
                   <div className="flex items-center gap-2 flex-1 min-w-0">
                     {rtBadge && (
                       <span className={`inline-flex items-center text-[10px] font-semibold px-2 py-0.5 rounded-full border flex-shrink-0 ${rtBadge.bg}`}>
@@ -176,13 +176,13 @@ export default function AdminAnalyticsPage() {
                       {msg.user_name}
                     </span>
                   </div>
-                  <span className="text-[10px] text-gray-400 flex-shrink-0">
+                  <span className="text-[10px] text-gray-400 sm:flex-shrink-0">
                     {new Date(msg.created_at).toLocaleString()}
                   </span>
                 </div>
 
                 {/* Question */}
-                <div className="px-5 py-3">
+                <div className="px-3 sm:px-5 py-3">
                   <p className="text-[10px] font-semibold text-gray-400 uppercase tracking-widest mb-1">
                     {msg.is_ai_response ? "AI Response" : "Question"}
                   </p>
@@ -193,8 +193,8 @@ export default function AdminAnalyticsPage() {
 
                 {/* Answer */}
                 {pair.answer && (
-                  <div className="px-5 py-3 bg-gray-50/50 border-t border-gray-50">
-                    <div className="flex items-center gap-2 mb-1">
+                  <div className="px-3 sm:px-5 py-3 bg-gray-50/50 border-t border-gray-50">
+                    <div className="flex items-center gap-2 mb-1 flex-wrap">
                       <p className="text-[10px] font-semibold text-[#d4a843] uppercase tracking-widest">
                         AI Response
                       </p>
@@ -229,9 +229,9 @@ export default function AdminAnalyticsPage() {
 
       {/* Pagination */}
       {totalPages > 1 && (
-        <div className="flex items-center justify-between mt-6">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mt-6 gap-2">
           <p className="text-xs text-gray-400">
-            Page {page} of {totalPages} ({data?.total} total messages)
+            Page {page} of {totalPages} ({data?.total} total)
           </p>
           <div className="flex gap-1.5">
             <button
