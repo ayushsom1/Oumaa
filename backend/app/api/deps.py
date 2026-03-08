@@ -120,31 +120,32 @@ async def require_admin(user: dict = Depends(get_current_user)) -> dict:
     return user
 
 
-async def require_mfa(user: dict = Depends(get_current_user)) -> dict:
-    """Ensure the user has completed MFA verification.
-    Admins bypass MFA. Regular users must have a valid MFA session in Redis."""
-    if user["role"] == "admin":
-        return user
-
-    from app.core.redis import redis_client
-
-    profile = (
-        sb.table("profiles")
-        .select("mfa_enabled")
-        .eq("id", user["id"])
-        .maybe_single()
-        .execute()
-    )
-    mfa_enabled = profile.data.get("mfa_enabled", True) if profile.data else True
-
-    if mfa_enabled:
-        session_id = user.get("session_id")
-        key = f"mfa_verified:{user['id']}:{session_id}" if session_id else f"mfa_verified:{user['id']}"
-        verified = await redis_client.get(key)
-        if verified != "1":
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail="MFA verification required",
-            )
-
-    return user
+# Custom MFA disabled — using Supabase OTP instead
+# async def require_mfa(user: dict = Depends(get_current_user)) -> dict:
+#     """Ensure the user has completed MFA verification.
+#     Admins bypass MFA. Regular users must have a valid MFA session in Redis."""
+#     if user["role"] == "admin":
+#         return user
+#
+#     from app.core.redis import redis_client
+#
+#     profile = (
+#         sb.table("profiles")
+#         .select("mfa_enabled")
+#         .eq("id", user["id"])
+#         .maybe_single()
+#         .execute()
+#     )
+#     mfa_enabled = profile.data.get("mfa_enabled", True) if profile.data else True
+#
+#     if mfa_enabled:
+#         session_id = user.get("session_id")
+#         key = f"mfa_verified:{user['id']}:{session_id}" if session_id else f"mfa_verified:{user['id']}"
+#         verified = await redis_client.get(key)
+#         if verified != "1":
+#             raise HTTPException(
+#                 status_code=status.HTTP_403_FORBIDDEN,
+#                 detail="MFA verification required",
+#             )
+#
+#     return user

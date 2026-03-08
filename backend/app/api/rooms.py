@@ -4,7 +4,7 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 from slowapi import Limiter
 from slowapi.util import get_remote_address
-from app.api.deps import get_current_user, require_admin, require_mfa, verify_token
+from app.api.deps import get_current_user, require_admin, verify_token  # require_mfa disabled
 from app.services.room_service import room_service
 from app.services.subscription_service import subscription_service
 from app.services.ws_manager import event_manager, user_event_manager
@@ -18,7 +18,7 @@ router = APIRouter(prefix="/rooms", tags=["rooms"])
 
 
 @router.get("")
-async def list_rooms(user: dict = Depends(require_mfa)):
+async def list_rooms(user: dict = Depends(get_current_user)):
     return room_service.get_user_rooms(user["id"])
 
 
@@ -34,7 +34,7 @@ def _check_subscription(user_id: str, room_type: str):
 @router.post("/enter/{room_type}")
 async def enter_room(
     room_type: str,
-    user: dict = Depends(require_mfa),
+    user: dict = Depends(get_current_user),
 ):
     """Get or create the user's single room of this type. One room per type per user."""
     if room_type not in ("me", "us", "coach"):
@@ -45,7 +45,7 @@ async def enter_room(
 
 
 @router.get("/invitations/pending")
-async def my_pending_invitations(user: dict = Depends(require_mfa)):
+async def my_pending_invitations(user: dict = Depends(get_current_user)):
     return room_service.get_pending_invitations(user["email"])
 
 
@@ -55,7 +55,7 @@ class AcceptInviteRequest(BaseModel):
 
 @router.post("/invitations/accept")
 async def accept_invitation(
-    body: AcceptInviteRequest, user: dict = Depends(require_mfa)
+    body: AcceptInviteRequest, user: dict = Depends(get_current_user)
 ):
     try:
         room = room_service.accept_invitation(body.token, user["id"], user["email"])
@@ -239,7 +239,7 @@ async def get_room_analytics(
 
 
 @router.get("/{room_id}")
-async def get_room(room_id: str, user: dict = Depends(require_mfa)):
+async def get_room(room_id: str, user: dict = Depends(get_current_user)):
     room = room_service.get_room(room_id, user["id"])
     if not room:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Room not found")
@@ -255,7 +255,7 @@ async def get_room(room_id: str, user: dict = Depends(require_mfa)):
 
 
 @router.get("/{room_id}/members")
-async def get_room_members(room_id: str, user: dict = Depends(require_mfa)):
+async def get_room_members(room_id: str, user: dict = Depends(get_current_user)):
     if not room_service.is_member(room_id, user["id"]):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not a member")
     return room_service.get_room_members(room_id)
@@ -321,7 +321,7 @@ class InviteRequest(BaseModel):
 
 @router.post("/us/{room_id}/invite")
 async def invite_to_room(
-    room_id: str, body: InviteRequest, user: dict = Depends(require_mfa)
+    room_id: str, body: InviteRequest, user: dict = Depends(get_current_user)
 ):
     if not room_service.is_member(room_id, user["id"]):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not a member")
@@ -352,7 +352,7 @@ async def invite_to_room(
 
 @router.get("/us/{room_id}/invitations")
 async def list_room_invitations(
-    room_id: str, user: dict = Depends(require_mfa)
+    room_id: str, user: dict = Depends(get_current_user)
 ):
     if not room_service.is_member(room_id, user["id"]):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not a member")
@@ -371,7 +371,7 @@ class MessageRequest(BaseModel):
 @router.post("/me/{room_id}/messages")
 @limiter.limit("20/minute")
 async def send_me_room_message(
-    request: Request, room_id: str, body: MessageRequest, user: dict = Depends(require_mfa)
+    request: Request, room_id: str, body: MessageRequest, user: dict = Depends(get_current_user)
 ):
     if not room_service.is_member(room_id, user["id"]):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not a member")
@@ -380,7 +380,7 @@ async def send_me_room_message(
 
 
 @router.post("/me/{room_id}/new-chat")
-async def new_me_room_chat(room_id: str, user: dict = Depends(require_mfa)):
+async def new_me_room_chat(room_id: str, user: dict = Depends(get_current_user)):
     if not room_service.is_member(room_id, user["id"]):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not a member")
     await reset_session(room_id, user["id"])
@@ -388,7 +388,7 @@ async def new_me_room_chat(room_id: str, user: dict = Depends(require_mfa)):
 
 
 @router.get("/me/{room_id}/session")
-async def get_me_room_session(room_id: str, user: dict = Depends(require_mfa)):
+async def get_me_room_session(room_id: str, user: dict = Depends(get_current_user)):
     if not room_service.is_member(room_id, user["id"]):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not a member")
     messages = await get_session(room_id, user["id"])
@@ -396,7 +396,7 @@ async def get_me_room_session(room_id: str, user: dict = Depends(require_mfa)):
 
 
 @router.post("/me/{room_id}/end-session")
-async def end_me_room_session(room_id: str, user: dict = Depends(require_mfa)):
+async def end_me_room_session(room_id: str, user: dict = Depends(get_current_user)):
     """Clear session when user leaves the chat window."""
     await reset_session(room_id, user["id"])
     return {"status": "session_cleared"}
@@ -485,7 +485,7 @@ async def us_room_stream(room_id: str, request: Request, token: str = ""):
 
 
 @router.post("/us/{room_id}/leave")
-async def leave_us_room(room_id: str, user: dict = Depends(require_mfa)):
+async def leave_us_room(room_id: str, user: dict = Depends(get_current_user)):
     """Explicitly remove a non-owner member from a Us Room."""
     membership = (
         supabase.table("room_members")
@@ -513,7 +513,7 @@ async def leave_us_room(room_id: str, user: dict = Depends(require_mfa)):
 
 
 @router.get("/us/{room_id}/messages")
-async def get_us_room_messages(room_id: str, user: dict = Depends(require_mfa)):
+async def get_us_room_messages(room_id: str, user: dict = Depends(get_current_user)):
     """Fetch existing messages for a Us Room."""
     if not room_service.is_member(room_id, user["id"]):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not a member")
@@ -537,7 +537,7 @@ async def get_us_room_messages(room_id: str, user: dict = Depends(require_mfa)):
 @router.post("/coach/{room_id}/messages")
 @limiter.limit("20/minute")
 async def send_coach_room_message(
-    request: Request, room_id: str, body: MessageRequest, user: dict = Depends(require_mfa)
+    request: Request, room_id: str, body: MessageRequest, user: dict = Depends(get_current_user)
 ):
     if not room_service.is_member(room_id, user["id"]):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not a member")
@@ -546,7 +546,7 @@ async def send_coach_room_message(
 
 
 @router.post("/coach/{room_id}/new-chat")
-async def new_coach_room_chat(room_id: str, user: dict = Depends(require_mfa)):
+async def new_coach_room_chat(room_id: str, user: dict = Depends(get_current_user)):
     if not room_service.is_member(room_id, user["id"]):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not a member")
     await reset_session(room_id, user["id"])
@@ -554,7 +554,7 @@ async def new_coach_room_chat(room_id: str, user: dict = Depends(require_mfa)):
 
 
 @router.get("/coach/{room_id}/session")
-async def get_coach_room_session(room_id: str, user: dict = Depends(require_mfa)):
+async def get_coach_room_session(room_id: str, user: dict = Depends(get_current_user)):
     if not room_service.is_member(room_id, user["id"]):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not a member")
     messages = await get_session(room_id, user["id"])
@@ -562,7 +562,7 @@ async def get_coach_room_session(room_id: str, user: dict = Depends(require_mfa)
 
 
 @router.post("/coach/{room_id}/end-session")
-async def end_coach_room_session(room_id: str, user: dict = Depends(require_mfa)):
+async def end_coach_room_session(room_id: str, user: dict = Depends(get_current_user)):
     """Clear session when user leaves the coach chat window."""
     await reset_session(room_id, user["id"])
     return {"status": "session_cleared"}
@@ -571,7 +571,7 @@ async def end_coach_room_session(room_id: str, user: dict = Depends(require_mfa)
 @router.post("/us/{room_id}/message")
 @limiter.limit("30/minute")
 async def send_us_room_message(
-    request: Request, room_id: str, body: MessageRequest, user: dict = Depends(require_mfa)
+    request: Request, room_id: str, body: MessageRequest, user: dict = Depends(get_current_user)
 ):
     if not room_service.is_member(room_id, user["id"]):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not a member")
