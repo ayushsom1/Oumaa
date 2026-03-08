@@ -17,7 +17,11 @@ def _otp_key(user_id: str) -> str:
     return f"{OTP_PREFIX}{user_id}"
 
 
-def _verified_key(user_id: str) -> str:
+def _verified_key(user_id: str, session_id: str | None = None) -> str:
+    """MFA verification is scoped to the Supabase session.
+    Each new login creates a new session_id, so old verifications don't carry over."""
+    if session_id:
+        return f"{MFA_VERIFIED_PREFIX}{user_id}:{session_id}"
     return f"{MFA_VERIFIED_PREFIX}{user_id}"
 
 
@@ -102,7 +106,7 @@ async def verify_mfa_otp(body: VerifyOTPRequest, user: dict = Depends(get_curren
 
     # Mark session as MFA-verified (2 hour TTL, same as session)
     await redis_client.setex(
-        _verified_key(user["id"]),
+        _verified_key(user["id"], user.get("session_id")),
         settings.SESSION_TTL_HOURS * 3600,
         "1",
     )
@@ -127,10 +131,10 @@ async def mfa_status(user: dict = Depends(get_current_user)):
     )
     mfa_enabled = profile.data.get("mfa_enabled", True) if profile.data else True
 
-    # Check if current session is MFA verified
+    # Check if current session is MFA verified (scoped to session_id)
     mfa_verified = False
     if mfa_enabled:
-        verified = await redis_client.get(_verified_key(user["id"]))
+        verified = await redis_client.get(_verified_key(user["id"], user.get("session_id")))
         mfa_verified = verified == "1"
 
     return {
@@ -156,6 +160,10 @@ async def toggle_mfa(body: ToggleMFARequest, user: dict = Depends(require_admin)
     ).eq("id", user["id"]).execute()
 
     if not body.enabled:
+        # Clean up any session-scoped verified keys for this user
+        keys = await redis_client.keys(f"{MFA_VERIFIED_PREFIX}{user['id']}:*")
+        if keys:
+            await redis_client.delete(*keys)
         await redis_client.delete(_verified_key(user["id"]))
 
     return {"status": "updated", "mfa_enabled": body.enabled}
@@ -169,6 +177,9 @@ async def toggle_mfa_for_user(body: ToggleMFAForUserRequest, user: dict = Depend
     ).eq("id", body.user_id).execute()
 
     if not body.enabled:
+        keys = await redis_client.keys(f"{MFA_VERIFIED_PREFIX}{body.user_id}:*")
+        if keys:
+            await redis_client.delete(*keys)
         await redis_client.delete(_verified_key(body.user_id))
 
     return {"status": "updated", "user_id": body.user_id, "mfa_enabled": body.enabled}

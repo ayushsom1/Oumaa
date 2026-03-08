@@ -76,6 +76,32 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
+  // Enforce MFA: check if logged-in non-admin user needs OTP verification
+  // Skip this check for auth pages, public pages, and verify-otp itself
+  if (user && !isAuthPage && !isPublicPage) {
+    try {
+      const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+      const session = await supabase.auth.getSession();
+      const token = session.data.session?.access_token;
+      if (token) {
+        const mfaRes = await fetch(`${apiUrl}/api/v1/auth/mfa/status`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (mfaRes.ok) {
+          const mfaData = await mfaRes.json();
+          if (mfaData.mfa_enabled && !mfaData.mfa_verified) {
+            const url = request.nextUrl.clone();
+            url.pathname = "/verify-otp";
+            return NextResponse.redirect(url);
+          }
+        }
+      }
+    } catch {
+      // If MFA check fails (backend down, etc.), allow through
+      // Backend will enforce MFA on API calls as a second layer
+    }
+  }
+
   // Block non-admin users from /admin routes
   if (user && request.nextUrl.pathname.startsWith("/admin")) {
     const { data } = await supabase

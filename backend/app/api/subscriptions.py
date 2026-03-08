@@ -1,7 +1,7 @@
 import stripe
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel
-from app.api.deps import get_current_user
+from app.api.deps import get_current_user, require_mfa
 from app.core.config import settings
 from app.services.subscription_service import subscription_service
 
@@ -39,7 +39,7 @@ class CheckoutRequest(BaseModel):
 
 
 @router.post("/checkout")
-async def create_checkout(body: CheckoutRequest, user: dict = Depends(get_current_user)):
+async def create_checkout(body: CheckoutRequest, user: dict = Depends(require_mfa)):
     _require_stripe()
     try:
         session = stripe.checkout.Session.create(
