@@ -77,23 +77,12 @@ export function useChat(roomId: string, roomType: "me" | "coach" = "me") {
           return;
         }
 
-        // Add empty assistant message that we'll stream into
-        queryClient.setQueryData<{ messages: ChatMessage[] }>(
-          ["session", roomType, roomId],
-          (old) => ({
-            messages: [
-              ...(old?.messages ?? []),
-              { role: "assistant", content: "" },
-            ],
-          })
-        );
-
         // Read SSE stream
-        setStreaming(true);
         const reader = res.body.getReader();
         const decoder = new TextDecoder();
         let accumulated = "";
         let buffer = "";
+        let firstToken = true;
 
         while (true) {
           const { done, value } = await reader.read();
@@ -114,6 +103,22 @@ export function useChat(roomId: string, roomType: "me" | "coach" = "me") {
               accumulated += JSON.parse(payload);
             } catch {
               accumulated += payload;
+            }
+
+            if (firstToken) {
+              // Add assistant message on first token — until now, bouncing dots were visible
+              firstToken = false;
+              setStreaming(true);
+              queryClient.setQueryData<{ messages: ChatMessage[] }>(
+                ["session", roomType, roomId],
+                (old) => ({
+                  messages: [
+                    ...(old?.messages ?? []),
+                    { role: "assistant", content: accumulated },
+                  ],
+                })
+              );
+              continue;
             }
 
             const current = accumulated;
@@ -141,42 +146,20 @@ export function useChat(roomId: string, roomType: "me" | "coach" = "me") {
           );
           queryClient.setQueryData<{ messages: ChatMessage[] }>(
             ["session", roomType, roomId],
-            (old) => {
-              if (!old) return { messages: [] };
-              // Remove the empty assistant message if it was added
-              const msgs = old.messages.filter(
-                (m, i) =>
-                  !(
-                    i === old.messages.length - 1 &&
-                    m.role === "assistant" &&
-                    m.content === ""
-                  )
-              );
-              return {
-                messages: [
-                  ...msgs,
-                  { role: "assistant", content: result.response },
-                ],
-              };
-            }
+            (old) => ({
+              messages: [
+                ...(old?.messages ?? []),
+                { role: "assistant", content: result.response },
+              ],
+            })
           );
         } catch {
-          // Total failure — remove the optimistic user message too
+          // Total failure — remove the optimistic user message
           queryClient.setQueryData<{ messages: ChatMessage[] }>(
             ["session", roomType, roomId],
             (old) => {
               if (!old) return { messages: [] };
-              // Remove both the empty assistant and the optimistic user message
               const msgs = [...old.messages];
-              // Remove trailing empty assistant if present
-              if (
-                msgs.length > 0 &&
-                msgs[msgs.length - 1].role === "assistant" &&
-                msgs[msgs.length - 1].content === ""
-              ) {
-                msgs.pop();
-              }
-              // Remove trailing user message
               if (msgs.length > 0 && msgs[msgs.length - 1].role === "user") {
                 msgs.pop();
               }
