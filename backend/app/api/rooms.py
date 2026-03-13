@@ -8,7 +8,7 @@ from app.api.deps import get_current_user, require_admin, verify_token  # requir
 from app.services.room_service import room_service
 from app.services.subscription_service import subscription_service
 from app.services.ws_manager import event_manager, user_event_manager
-from app.rag.rag_service import generate_response
+from app.rag.rag_service import generate_response, generate_response_stream
 from app.services.session_context import get_session, reset_session
 from app.core.supabase import supabase
 
@@ -379,6 +379,34 @@ async def send_me_room_message(
     return result
 
 
+@router.post("/me/{room_id}/messages/stream")
+@limiter.limit("20/minute")
+async def stream_me_room_message(
+    request: Request, room_id: str, body: MessageRequest, user: dict = Depends(get_current_user)
+):
+    """Stream AI response token-by-token for Me Room. Much faster perceived speed."""
+    if not room_service.is_member(room_id, user["id"]):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not a member")
+
+    import json
+
+    async def event_stream():
+        async for token in generate_response_stream(room_id, user["id"], body.content):
+            # JSON-encode to safely handle newlines/special chars in tokens
+            yield f"data: {json.dumps(token)}\n\n"
+        yield "data: [DONE]\n\n"
+
+    return StreamingResponse(
+        event_stream(),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "X-Accel-Buffering": "no",
+            "Content-Encoding": "identity",  # Bypass GZip so tokens stream immediately
+        },
+    )
+
+
 @router.post("/me/{room_id}/new-chat")
 async def new_me_room_chat(room_id: str, user: dict = Depends(get_current_user)):
     if not room_service.is_member(room_id, user["id"]):
@@ -543,6 +571,33 @@ async def send_coach_room_message(
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not a member")
     result = await generate_response(room_id, user["id"], body.content)
     return result
+
+
+@router.post("/coach/{room_id}/messages/stream")
+@limiter.limit("20/minute")
+async def stream_coach_room_message(
+    request: Request, room_id: str, body: MessageRequest, user: dict = Depends(get_current_user)
+):
+    """Stream AI response token-by-token for Coach Room."""
+    if not room_service.is_member(room_id, user["id"]):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not a member")
+
+    import json
+
+    async def event_stream():
+        async for token in generate_response_stream(room_id, user["id"], body.content):
+            yield f"data: {json.dumps(token)}\n\n"
+        yield "data: [DONE]\n\n"
+
+    return StreamingResponse(
+        event_stream(),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "X-Accel-Buffering": "no",
+            "Content-Encoding": "identity",
+        },
+    )
 
 
 @router.post("/coach/{room_id}/new-chat")

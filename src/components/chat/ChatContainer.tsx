@@ -12,6 +12,7 @@ interface Props {
   messages: Message[];
   onSend: (content: string) => void;
   sending?: boolean;
+  inputDisabled?: boolean;
   loading?: boolean;
   placeholder?: string;
   headerActions?: React.ReactNode;
@@ -21,6 +22,7 @@ export function ChatContainer({
   messages,
   onSend,
   sending,
+  inputDisabled,
   loading,
   placeholder,
   headerActions,
@@ -34,7 +36,7 @@ export function ChatContainer({
       )}
       <MessageList messages={messages} loading={sending} />
       {!loading && (
-        <ChatInput onSend={onSend} disabled={sending} placeholder={placeholder} />
+        <ChatInput onSend={onSend} disabled={inputDisabled ?? sending} placeholder={placeholder} />
       )}
     </div>
   );

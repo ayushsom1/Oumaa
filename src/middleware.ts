@@ -41,10 +41,6 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(url, { headers: supabaseResponse.headers });
   }
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
   const isAuthPage =
     request.nextUrl.pathname.startsWith("/login") ||
     request.nextUrl.pathname.startsWith("/signup") ||
@@ -53,7 +49,16 @@ export async function middleware(request: NextRequest) {
   const publicPaths = ["/", "/rooms", "/how-it-works", "/safety", "/terms", "/about", "/contact", "/journal", "/privacy", "/legal", "/confidentiality", "/corporate"];
   const isPublicPage = publicPaths.includes(request.nextUrl.pathname);
 
-  if (!user && !isAuthPage && !isPublicPage) {
+  // Skip auth check entirely for public pages — saves ~100-200ms per request
+  if (isPublicPage) {
+    return supabaseResponse;
+  }
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user && !isAuthPage) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
     return NextResponse.redirect(url);

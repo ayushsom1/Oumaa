@@ -2,19 +2,27 @@ import { supabase } from "./supabase";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
-async function getAuthHeaders(): Promise<Record<string, string>> {
-  const {
-    data: { session },
-  } = await supabase.auth.getSession();
-  if (!session?.access_token) return {};
-  return { Authorization: `Bearer ${session.access_token}` };
+// Cache the session token to avoid async getSession() on every API call.
+// Supabase fires onAuthStateChange when the token refreshes, keeping this in sync.
+let _cachedToken: string | null = null;
+
+supabase.auth.getSession().then(({ data: { session } }) => {
+  _cachedToken = session?.access_token ?? null;
+});
+supabase.auth.onAuthStateChange((_event, session) => {
+  _cachedToken = session?.access_token ?? null;
+});
+
+function getAuthHeaders(): Record<string, string> {
+  if (!_cachedToken) return {};
+  return { Authorization: `Bearer ${_cachedToken}` };
 }
 
 export async function apiFetch<T>(
   path: string,
   options: RequestInit = {}
 ): Promise<T> {
-  const authHeaders = await getAuthHeaders();
+  const authHeaders = getAuthHeaders();
   const res = await fetch(`${API_URL}${path}`, {
     ...options,
     headers: {

@@ -1,14 +1,19 @@
 from app.core.supabase import supabase
+from app.core import cache
 
 
 class SubscriptionService:
     def get_plans(self) -> list[dict]:
+        cached = cache.get("subscription_plans")
+        if cached is not None:
+            return cached
         result = (
             supabase.table("subscription_plans")
             .select("*")
             .eq("is_active", True)
             .execute()
         )
+        cache.set("subscription_plans", result.data, ttl=600)
         return result.data
 
     def get_user_subscription_status(self, user_id: str, room_type: str) -> dict:

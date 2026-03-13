@@ -83,7 +83,7 @@ function RoomHeader({
 }
 
 function MeRoomChat({ roomId }: { roomId: string }) {
-  const { messages, sending, isLoading, sendMessage, resetChat, clearLocal } =
+  const { messages, sending, streaming, isLoading, sendMessage, resetChat, clearLocal } =
     useChat(roomId);
 
   useEffect(() => {
@@ -98,7 +98,8 @@ function MeRoomChat({ roomId }: { roomId: string }) {
     <ChatContainer
       messages={messages}
       onSend={sendMessage}
-      sending={sending}
+      sending={sending && !streaming}
+      inputDisabled={sending}
       loading={isLoading}
       headerActions={
         <button
@@ -252,7 +253,7 @@ function UsRoomChat({ roomId }: { roomId: string }) {
 }
 
 function CoachRoomChat({ roomId }: { roomId: string }) {
-  const { messages, sending, isLoading, sendMessage, resetChat, clearLocal, prefix } =
+  const { messages, sending, streaming, isLoading, sendMessage, resetChat, clearLocal, prefix } =
     useChat(roomId, "coach");
 
   useEffect(() => {
@@ -267,7 +268,8 @@ function CoachRoomChat({ roomId }: { roomId: string }) {
     <ChatContainer
       messages={messages}
       onSend={sendMessage}
-      sending={sending}
+      sending={sending && !streaming}
+      inputDisabled={sending}
       loading={isLoading}
       headerActions={
         <button

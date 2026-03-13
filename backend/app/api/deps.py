@@ -6,6 +6,7 @@ from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from app.core.config import settings
 from app.core.supabase import supabase as sb
+from app.core import cache
 
 security = HTTPBearer()
 
@@ -50,7 +51,12 @@ def _decode_token(token: str) -> dict:
 
 
 def _get_user_role(user_id: str) -> str:
-    """Fetch app role from profiles table."""
+    """Fetch app role from profiles table (cached 5 min)."""
+    cache_key = f"user_role:{user_id}"
+    cached = cache.get(cache_key)
+    if cached is not None:
+        return cached
+
     profile = (
         sb.table("profiles")
         .select("role")
@@ -58,9 +64,11 @@ def _get_user_role(user_id: str) -> str:
         .maybe_single()
         .execute()
     )
+    role = "user"
     if profile and profile.data and profile.data.get("role"):
-        return profile.data["role"]
-    return "user"
+        role = profile.data["role"]
+    cache.set(cache_key, role, ttl=300)
+    return role
 
 
 async def get_current_user(
