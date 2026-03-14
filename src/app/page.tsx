@@ -61,16 +61,19 @@ export default function Home() {
             title="Me Room."
             description="A private space for personal clarity. Pause, reflect, and organize your thoughts at your own pace."
             imageSrc="/images/me-room.webp"
+            href="/login"
           />
           <RoomShowcaseCard
             title="Us Room."
             description="For two people to talk, understand each other, and build their relationship with clarity."
             imageSrc="/images/us-room.png"
+            href="/login"
           />
           <RoomShowcaseCard
             title="Coach Room."
             description="A guided space for personal goals. Set an intention and work through clear, steady next steps."
             imageSrc="/images/coach-room.png"
+            href="/login"
           />
         </div>
       </section>

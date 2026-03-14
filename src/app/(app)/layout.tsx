@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
+import Image from "next/image";
 import { supabase } from "@/lib/supabase";
 import { useAppStore } from "@/lib/store";
 import { api } from "@/lib/api";
@@ -153,11 +154,18 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       <>
         {/* Logo */}
         <div className="flex items-center justify-between h-16 px-5 border-b border-white/10">
-          <Link href="/dashboard" className="flex items-center gap-2">
+          <a href="/" className="flex items-center gap-2">
+            <Image
+              src="/images/logo.png"
+              alt="OUMAA"
+              width={28}
+              height={28}
+              className="rounded-full"
+            />
             <span className="text-base font-bold tracking-widest uppercase text-white">
               Oumaa
             </span>
-          </Link>
+          </a>
           <button
             className="md:hidden text-white/40 hover:text-white transition-colors"
             onClick={() => setSidebarOpen(false)}
@@ -283,9 +291,18 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           >
             <MenuIcon />
           </button>
-          <span className="font-bold tracking-widest uppercase text-white text-sm">
-            Oumaa
-          </span>
+          <a href="/" className="flex items-center gap-2">
+            <Image
+              src="/images/logo.png"
+              alt="OUMAA"
+              width={24}
+              height={24}
+              className="rounded-full"
+            />
+            <span className="font-bold tracking-widest uppercase text-white text-sm">
+              Oumaa
+            </span>
+          </a>
         </header>
 
         <main className="flex-1 p-3 sm:p-6 max-w-6xl w-full mx-auto">{children}</main>

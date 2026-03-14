@@ -139,8 +139,14 @@ export default function CorporatePage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
           {/* Pilot offer */}
           <div>
-            <div className="aspect-[4/3] rounded-2xl bg-[#f0efeb] mb-5 flex items-center justify-center">
-              <div className="w-14 h-14 rounded-xl bg-foreground/10" />
+            <div className="rounded-2xl bg-[#f0efeb] mb-5 overflow-hidden relative">
+              <Image
+                src="/images/corporate-pilot-offer.png"
+                alt="Corporate pilot offer"
+                width={600}
+                height={600}
+                className="w-full h-auto"
+              />
             </div>
             <h3 className="font-semibold text-foreground text-base mb-1.5">
               Corporate pilot offer.
@@ -154,8 +160,14 @@ export default function CorporatePage() {
 
           {/* Trust checkpoint */}
           <div>
-            <div className="aspect-[4/3] rounded-2xl bg-[#f0efeb] mb-5 flex items-center justify-center">
-              <div className="w-14 h-14 rounded-full bg-foreground/10" />
+            <div className="rounded-2xl bg-[#f0efeb] mb-5 overflow-hidden relative">
+              <Image
+                src="/images/trust-checkpoint.png"
+                alt="Trust checkpoint - Privacy, Security, Transparency"
+                width={600}
+                height={600}
+                className="w-full h-auto"
+              />
             </div>
             <h3 className="font-semibold text-foreground text-base mb-1.5">
               Trust checkpoint.
@@ -206,8 +218,13 @@ export default function CorporatePage() {
       <section className="max-w-3xl mx-auto px-4 sm:px-6 pb-14 sm:pb-20">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
           <div>
-            <div className="aspect-[4/3] rounded-2xl bg-[#f0efeb] mb-5 flex items-center justify-center">
-              <div className="w-14 h-14 rounded-lg bg-white" />
+            <div className="aspect-[4/3] rounded-2xl bg-[#f0efeb] mb-5 overflow-hidden relative">
+              <Image
+                src="/images/how-it-works.png"
+                alt="How it works - Book a Demo, Launch Pilot, Review & Scale"
+                fill
+                className="object-cover"
+              />
             </div>
             <h3 className="font-semibold text-foreground text-base mb-1.5">
               How it works.
@@ -220,8 +237,13 @@ export default function CorporatePage() {
           </div>
 
           <div>
-            <div className="aspect-[4/3] rounded-2xl bg-[#f0efeb] mb-5 flex items-center justify-center">
-              <div className="w-14 h-14 rounded-full bg-white" />
+            <div className="aspect-[4/3] rounded-2xl bg-[#f0efeb] mb-5 overflow-hidden relative">
+              <Image
+                src="/images/three-core-rooms.png"
+                alt="Three core rooms - Me Room, Us Room, Coach Room"
+                fill
+                className="object-cover"
+              />
             </div>
             <h3 className="font-semibold text-foreground text-base mb-1.5">
               Three core rooms.
@@ -248,13 +270,14 @@ export default function CorporatePage() {
 
       {/* ── Built for trust card ── */}
       <section className="max-w-3xl mx-auto px-4 sm:px-6 pb-14 sm:pb-20">
-        <div className="rounded-2xl bg-[#f0efeb] aspect-[4/3] sm:aspect-[16/9] flex items-center justify-center mb-6">
+        <div className="rounded-2xl bg-[#f0efeb] overflow-hidden relative mb-6 max-w-md mx-auto">
           <Image
-            src="/images/logo.png"
-            alt="OUMAA"
-            width={80}
-            height={80}
-            className="rounded-full opacity-30"
+            src="/images/built-for-trust.png"
+            alt="Built for Trust"
+            width={600}
+            height={600}
+            quality={100}
+            className="w-full h-auto"
           />
         </div>
         <h3 className="font-semibold text-foreground text-base mb-1.5">

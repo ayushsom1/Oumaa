@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { api } from "@/lib/api";
 import type { Plan } from "@/hooks/useSubscription";
+import { useCurrency } from "@/hooks/useCurrency";
 
 const typeConfig: Record<
   string,
@@ -105,6 +106,7 @@ export function PlanCard({
 }) {
   const [loading, setLoading] = useState(false);
   const config = typeConfig[plan.room_type] ?? typeConfig.me;
+  const { formatPrice } = useCurrency();
 
   async function handleCheckout() {
     setLoading(true);
@@ -156,11 +158,13 @@ export function PlanCard({
       </p>
 
       {/* Price */}
-      <div className="mb-5">
-        <span className="text-3xl font-bold text-gray-900">
-          ${(plan.price_cents / 100).toFixed(0)}
+      <div className="mb-5" suppressHydrationWarning>
+        <span className="text-3xl font-bold text-gray-900" suppressHydrationWarning>
+          {formatPrice(plan.room_type)}
         </span>
-        <span className="text-sm text-gray-400">/{plan.billing_interval}</span>
+        {plan.price_cents > 0 && (
+          <span className="text-sm text-gray-400">/{plan.billing_interval}</span>
+        )}
       </div>
 
       {/* Features */}
@@ -188,7 +192,11 @@ export function PlanCard({
       {/* CTA */}
       {subscribed ? (
         <div className="px-4 py-2.5 text-center text-sm font-semibold text-[#d4a843] bg-[#d4a843]/5 border border-[#d4a843]/20 rounded-xl">
-          Subscribed
+          {plan.price_cents === 0 ? "Available" : "Subscribed"}
+        </div>
+      ) : plan.price_cents === 0 ? (
+        <div className="px-4 py-2.5 text-center text-sm font-semibold text-emerald-600 bg-emerald-50 border border-emerald-200 rounded-xl">
+          Free — No subscription needed
         </div>
       ) : (
         <button
