@@ -2,7 +2,7 @@
 
 import { use, useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { api } from "@/lib/api";
 import { useChat } from "@/hooks/useChat";
@@ -303,8 +303,27 @@ export default function RoomPage({
 }) {
   const { id } = use(params);
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { appRole, subscribedRoomTypes } = useAppStore();
   const isAdmin = appRole === "admin";
+  const inviteHandled = useRef(false);
+
+  // Auto-accept invitation from email link (?invite=TOKEN)
+  useEffect(() => {
+    const inviteToken = searchParams.get("invite");
+    if (!inviteToken || inviteHandled.current) return;
+    inviteHandled.current = true;
+
+    api
+      .post("/api/v1/rooms/invitations/accept", { token: inviteToken })
+      .catch(() => {})
+      .finally(() => {
+        // Remove ?invite from URL without reload
+        const url = new URL(window.location.href);
+        url.searchParams.delete("invite");
+        window.history.replaceState({}, "", url.pathname);
+      });
+  }, [searchParams]);
 
   const {
     data: room,

@@ -11,6 +11,7 @@ from app.services.ws_manager import event_manager, user_event_manager
 from app.rag.rag_service import generate_response, generate_response_stream
 from app.services.session_context import get_session, reset_session
 from app.core.supabase import supabase
+from app.core.config import settings
 
 limiter = Limiter(key_func=get_remote_address)
 
@@ -330,10 +331,15 @@ async def invite_to_room(
     except ValueError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
+    # Send invitation email
+    from app.services.email_service import send_invitation_email
+    frontend_url = settings.FRONTEND_URL.split(",")[0].strip()
+    room_link = f"{frontend_url}/rooms/{room_id}?invite={invitation['token']}"
+    send_invitation_email(body.email, room_link)
+
     # Push real-time notification to invited user if they exist
     target_user_id = invitation.pop("target_user_id", None)
     if target_user_id:
-        # Fetch room name for the notification
         room = supabase.table("rooms").select("name").eq("id", room_id).maybe_single().execute()
         room_name = room.data["name"] if room.data else "Room"
         await user_event_manager.send_to_user(target_user_id, {

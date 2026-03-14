@@ -123,6 +123,27 @@ class RoomService:
         import secrets
         from datetime import datetime, timedelta, timezone
 
+        # Us Room: only ONE invite allowed (owner + 1 guest max)
+        members = (
+            supabase.table("room_members")
+            .select("user_id")
+            .eq("room_id", room_id)
+            .execute()
+        )
+        if members.data and len(members.data) >= 2:
+            raise ValueError("This room already has a guest. Only one person can be invited.")
+
+        # Check for any existing pending/accepted invite (only one allowed)
+        any_invite = (
+            supabase.table("room_invitations")
+            .select("id, status")
+            .eq("room_id", room_id)
+            .in_("status", ["pending", "accepted"])
+            .execute()
+        )
+        if any_invite.data and len(any_invite.data) > 0:
+            raise ValueError("An invitation has already been sent for this room. Only one person can be invited.")
+
         # Check if user is already a member
         target_user_id = None
         profile_result = (
@@ -142,18 +163,6 @@ class RoomService:
             )
             if member_result.data and len(member_result.data) > 0:
                 raise ValueError("User is already a member of this room")
-
-        # Check for existing pending invite
-        invite_result = (
-            supabase.table("room_invitations")
-            .select("id")
-            .eq("room_id", room_id)
-            .eq("invited_email", email)
-            .eq("status", "pending")
-            .execute()
-        )
-        if invite_result.data and len(invite_result.data) > 0:
-            raise ValueError("Invitation already sent to this email")
 
         token = secrets.token_urlsafe(32)
         expires = datetime.now(timezone.utc) + timedelta(days=7)

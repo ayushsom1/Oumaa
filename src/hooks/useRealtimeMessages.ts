@@ -23,7 +23,7 @@ export function useRealtimeMessages(roomId: string) {
   const [aiThinking, setAiThinking] = useState(false);
   const eventSourceRef = useRef<EventSource | null>(null);
 
-  // Connect to SSE stream for real-time updates
+  // Connect to SSE stream — no history loaded (messages are analytics-only)
   useEffect(() => {
     let alive = true;
     setMessages([]);
