@@ -180,11 +180,11 @@ function RoomTypePromptCard({
           value={text}
           onChange={(e) => setText(e.target.value)}
           rows={6}
-          className="w-full px-4 py-3 bg-[#f5f4f0] border border-gray-200 rounded-xl text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#111827]/10 focus:border-gray-300 resize-y transition-all"
+          className="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#111827]/10 focus:border-gray-300 resize-y transition-all"
           placeholder="Enter the system prompt for this room type. This tells the AI how to behave in all rooms of this type..."
         />
       ) : prompt?.prompt_text ? (
-        <div className="bg-[#f5f4f0] rounded-xl p-4">
+        <div className="bg-white rounded-xl p-4">
           <p className="text-sm text-gray-600 whitespace-pre-wrap leading-relaxed">
             {prompt.prompt_text}
           </p>

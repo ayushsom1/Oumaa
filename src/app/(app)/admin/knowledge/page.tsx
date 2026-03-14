@@ -205,7 +205,7 @@ export default function KnowledgeBasePage() {
             <input
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="w-full px-3 py-2.5 bg-[#f5f4f0] border border-gray-200 rounded-xl text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#111827]/10 focus:border-gray-300 transition-all"
+              className="w-full px-3 py-2.5 bg-white border border-gray-200 rounded-xl text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#111827]/10 focus:border-gray-300 transition-all"
               placeholder="e.g. Company FAQ, Product Guide"
               required
             />

@@ -60,7 +60,7 @@ export default function ContactPage() {
               value={name}
               onChange={(e) => setName(e.target.value)}
               required
-              className="w-full px-4 py-3 bg-[#eeeee9] rounded-lg text-sm text-foreground placeholder-muted/60 focus:outline-none focus:ring-2 focus:ring-foreground/10 transition-all"
+              className="w-full px-4 py-3 bg-white rounded-lg text-sm text-foreground placeholder-muted/60 focus:outline-none focus:ring-2 focus:ring-foreground/10 transition-all"
             />
           </div>
 
@@ -71,7 +71,7 @@ export default function ContactPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
-              className="w-full px-4 py-3 bg-[#eeeee9] rounded-lg text-sm text-foreground placeholder-muted/60 focus:outline-none focus:ring-2 focus:ring-foreground/10 transition-all"
+              className="w-full px-4 py-3 bg-white rounded-lg text-sm text-foreground placeholder-muted/60 focus:outline-none focus:ring-2 focus:ring-foreground/10 transition-all"
             />
           </div>
 
@@ -83,7 +83,7 @@ export default function ContactPage() {
               required
               rows={5}
               placeholder="Your message..."
-              className="w-full px-4 py-3 bg-[#eeeee9] rounded-lg text-sm text-foreground placeholder-muted/60 focus:outline-none focus:ring-2 focus:ring-foreground/10 resize-y transition-all"
+              className="w-full px-4 py-3 bg-white rounded-lg text-sm text-foreground placeholder-muted/60 focus:outline-none focus:ring-2 focus:ring-foreground/10 resize-y transition-all"
             />
           </div>
 

@@ -256,7 +256,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="min-h-screen flex bg-[#f5f4f0]">
+    <div className="min-h-screen flex bg-white">
       {/* Desktop sidebar */}
       <aside className="hidden md:flex flex-col w-60 bg-[#111827] fixed inset-y-0 left-0 z-30">
         <SidebarContent />

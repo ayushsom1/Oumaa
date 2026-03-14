@@ -22,7 +22,7 @@ const DEFAULT_CURRENCY: CurrencyInfo = {
 // Me Room is free for everyone
 const PRICES: Record<string, Record<string, number>> = {
   USD: { me: 0, us: 2500, coach: 3500 },
-  INR: { me: 0, us: 99900, coach: 199900 },
+  INR: { me: 0, us: 199900, coach: 99900 },
 };
 
 export function useCurrency() {

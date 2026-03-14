@@ -84,8 +84,8 @@ export default function CorporatePage() {
         <Image
           src="/images/logo.png"
           alt="OUMAA"
-          width={48}
-          height={48}
+          width={100}
+          height={100}
           className="rounded-full mx-auto mb-8"
           priority
         />
@@ -139,7 +139,7 @@ export default function CorporatePage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
           {/* Pilot offer */}
           <div>
-            <div className="rounded-2xl bg-[#f0efeb] mb-5 overflow-hidden relative">
+            <div className="rounded-2xl bg-white mb-5 overflow-hidden relative">
               <Image
                 src="/images/corporate-pilot-offer.png"
                 alt="Corporate pilot offer"
@@ -160,7 +160,7 @@ export default function CorporatePage() {
 
           {/* Trust checkpoint */}
           <div>
-            <div className="rounded-2xl bg-[#f0efeb] mb-5 overflow-hidden relative">
+            <div className="rounded-2xl bg-white mb-5 overflow-hidden relative">
               <Image
                 src="/images/trust-checkpoint.png"
                 alt="Trust checkpoint - Privacy, Security, Transparency"
@@ -218,7 +218,7 @@ export default function CorporatePage() {
       <section className="max-w-3xl mx-auto px-4 sm:px-6 pb-14 sm:pb-20">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
           <div>
-            <div className="aspect-[4/3] rounded-2xl bg-[#f0efeb] mb-5 overflow-hidden relative">
+            <div className="aspect-[4/3] rounded-2xl bg-white mb-5 overflow-hidden relative">
               <Image
                 src="/images/how-it-works.png"
                 alt="How it works - Book a Demo, Launch Pilot, Review & Scale"
@@ -237,7 +237,7 @@ export default function CorporatePage() {
           </div>
 
           <div>
-            <div className="aspect-[4/3] rounded-2xl bg-[#f0efeb] mb-5 overflow-hidden relative">
+            <div className="aspect-[4/3] rounded-2xl bg-white mb-5 overflow-hidden relative">
               <Image
                 src="/images/three-core-rooms.png"
                 alt="Three core rooms - Me Room, Us Room, Coach Room"
@@ -270,7 +270,7 @@ export default function CorporatePage() {
 
       {/* ── Built for trust card ── */}
       <section className="max-w-3xl mx-auto px-4 sm:px-6 pb-14 sm:pb-20">
-        <div className="rounded-2xl bg-[#f0efeb] overflow-hidden relative mb-6 max-w-md mx-auto">
+        <div className="rounded-2xl bg-white overflow-hidden relative mb-6 max-w-md mx-auto">
           <Image
             src="/images/built-for-trust.png"
             alt="Built for Trust"
@@ -312,7 +312,7 @@ export default function CorporatePage() {
               type="text"
               name="name"
               placeholder="Jane Smith"
-              className="w-full px-4 py-2.5 bg-[#f0efeb] border-none rounded-xl text-sm text-foreground
+              className="w-full px-4 py-2.5 bg-white border-none rounded-xl text-sm text-foreground
                          placeholder-muted/50 focus:outline-none focus:ring-2 focus:ring-foreground/15 transition-all"
             />
           </div>
@@ -325,7 +325,7 @@ export default function CorporatePage() {
               type="email"
               name="email"
               placeholder="jane@company.com"
-              className="w-full px-4 py-2.5 bg-[#f0efeb] border-none rounded-xl text-sm text-foreground
+              className="w-full px-4 py-2.5 bg-white border-none rounded-xl text-sm text-foreground
                          placeholder-muted/50 focus:outline-none focus:ring-2 focus:ring-foreground/15 transition-all"
             />
           </div>
@@ -338,7 +338,7 @@ export default function CorporatePage() {
               name="message"
               rows={4}
               placeholder="Your message..."
-              className="w-full px-4 py-2.5 bg-[#f0efeb] border-none rounded-xl text-sm text-foreground
+              className="w-full px-4 py-2.5 bg-white border-none rounded-xl text-sm text-foreground
                          placeholder-muted/50 focus:outline-none focus:ring-2 focus:ring-foreground/15 transition-all resize-none"
             />
           </div>
