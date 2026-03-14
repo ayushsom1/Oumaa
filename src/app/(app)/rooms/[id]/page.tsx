@@ -307,10 +307,12 @@ export default function RoomPage({
   const { appRole, subscribedRoomTypes } = useAppStore();
   const isAdmin = appRole === "admin";
   const inviteHandled = useRef(false);
+  const inviteToken = searchParams.get("invite");
+  const [inviteProcessing, setInviteProcessing] = useState(!!inviteToken);
 
   // Auto-accept invitation from email link (?invite=TOKEN)
+  // Must complete BEFORE room query fires so user is a member
   useEffect(() => {
-    const inviteToken = searchParams.get("invite");
     if (!inviteToken || inviteHandled.current) return;
     inviteHandled.current = true;
 
@@ -318,12 +320,13 @@ export default function RoomPage({
       .post("/api/v1/rooms/invitations/accept", { token: inviteToken })
       .catch(() => {})
       .finally(() => {
+        setInviteProcessing(false);
         // Remove ?invite from URL without reload
         const url = new URL(window.location.href);
         url.searchParams.delete("invite");
         window.history.replaceState({}, "", url.pathname);
       });
-  }, [searchParams]);
+  }, [inviteToken]);
 
   const {
     data: room,
@@ -332,7 +335,31 @@ export default function RoomPage({
   } = useQuery<Room>({
     queryKey: ["room", id],
     queryFn: () => api.get(`/api/v1/rooms/${id}`),
+    enabled: !inviteProcessing, // Wait for invite acceptance before fetching room
   });
+
+  if (inviteProcessing || isLoading) {
+    return (
+      <div className="flex items-center gap-2 text-sm text-gray-400 py-8">
+        <svg className="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
+          <circle
+            className="opacity-25"
+            cx="12"
+            cy="12"
+            r="10"
+            stroke="currentColor"
+            strokeWidth="4"
+          />
+          <path
+            className="opacity-75"
+            fill="currentColor"
+            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
+          />
+        </svg>
+        Loading room...
+      </div>
+    );
+  }
 
   if (error) {
     return (
@@ -353,40 +380,17 @@ export default function RoomPage({
           </svg>
         </div>
         <p className="text-base font-semibold text-gray-900 mb-1">
-          Subscription Required
+          Unable to access room
         </p>
         <p className="text-sm text-gray-500 mb-5">
-          You need an active subscription to access this room.
+          You may not have access to this room, or an active subscription may be required.
         </p>
         <button
-          onClick={() => router.push("/subscriptions")}
+          onClick={() => router.push("/dashboard")}
           className="px-5 py-2.5 text-sm font-semibold bg-[#111827] text-white rounded-xl hover:bg-gray-800 transition-colors"
         >
-          View Plans
+          Back to Dashboard
         </button>
-      </div>
-    );
-  }
-
-  if (isLoading) {
-    return (
-      <div className="flex items-center gap-2 text-sm text-gray-400 py-8">
-        <svg className="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
-          <circle
-            className="opacity-25"
-            cx="12"
-            cy="12"
-            r="10"
-            stroke="currentColor"
-            strokeWidth="4"
-          />
-          <path
-            className="opacity-75"
-            fill="currentColor"
-            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
-          />
-        </svg>
-        Loading room...
       </div>
     );
   }

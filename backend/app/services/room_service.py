@@ -231,6 +231,40 @@ class RoomService:
 
         return inv["rooms"]
 
+    def cancel_invitation(self, invitation_id: str, room_id: str, user_id: str):
+        """Cancel a pending invitation. Only room owner can cancel."""
+        # Verify user is room owner
+        membership = (
+            supabase.table("room_members")
+            .select("role")
+            .eq("room_id", room_id)
+            .eq("user_id", user_id)
+            .maybe_single()
+            .execute()
+        )
+        if not membership or not membership.data or membership.data["role"] != "owner":
+            raise ValueError("Only the room owner can cancel invitations")
+
+        # Verify invitation exists and belongs to this room
+        invitation = (
+            supabase.table("room_invitations")
+            .select("id, status")
+            .eq("id", invitation_id)
+            .eq("room_id", room_id)
+            .maybe_single()
+            .execute()
+        )
+        if not invitation or not invitation.data:
+            raise ValueError("Invitation not found")
+        if invitation.data["status"] not in ("pending", "accepted"):
+            raise ValueError("Invitation is already cancelled or expired")
+
+        supabase.table("room_invitations").update(
+            {"status": "cancelled"}
+        ).eq("id", invitation_id).execute()
+
+        return {"status": "cancelled", "id": invitation_id}
+
     def get_room_invitations(self, room_id: str) -> list[dict]:
         result = (
             supabase.table("room_invitations")

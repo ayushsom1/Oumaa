@@ -365,6 +365,17 @@ async def list_room_invitations(
     return room_service.get_room_invitations(room_id)
 
 
+@router.delete("/us/{room_id}/invitations/{invitation_id}")
+async def cancel_invitation(
+    room_id: str, invitation_id: str, user: dict = Depends(get_current_user)
+):
+    """Cancel a pending or accepted invitation. Only room owner can cancel."""
+    try:
+        return room_service.cancel_invitation(invitation_id, room_id, user["id"])
+    except ValueError as e:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+
+
 # =============================================
 # Me Room Chat (REST - AI always responds)
 # =============================================
