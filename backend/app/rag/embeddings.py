@@ -8,8 +8,14 @@ _client = AsyncOpenAI(
 
 
 async def embed_text(text: str) -> list[float]:
-    response = await _client.embeddings.create(
-        model=settings.EMBEDDING_MODEL,
-        input=text,
-    )
-    return response.data[0].embedding
+    try:
+        response = await _client.embeddings.create(
+            model=settings.EMBEDDING_MODEL,
+            input=text,
+        )
+        embedding = response.data[0].embedding
+        print(f"[EMBEDDING] Success: {len(embedding)} dimensions, model={settings.EMBEDDING_MODEL}")
+        return embedding
+    except Exception as e:
+        print(f"[EMBEDDING] ERROR: {e}")
+        return [0.0] * 1536  # Return zero vector on failure

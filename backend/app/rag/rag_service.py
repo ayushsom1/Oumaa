@@ -1,4 +1,5 @@
 import asyncio
+import logging
 import time
 from app.core.supabase import supabase
 from app.core.openrouter import openrouter_client
@@ -6,6 +7,9 @@ from app.core.config import settings
 from app.core import cache
 from app.rag.vector_store import vector_store
 from app.services.session_context import get_session, update_session
+
+logger = logging.getLogger("rag_service")
+logger.setLevel(logging.DEBUG)
 
 US_ROOM_CONTEXT_LIMIT = 30
 
@@ -123,6 +127,19 @@ async def generate_response(
     messages.extend(session_messages)
     messages.append({"role": "user", "content": user_message})
 
+    # ── DEBUG LOGS ──
+    print("=" * 60)
+    print(f"[generate_response] Room: {room_id} | Type: {room_type}")
+    print(f"[SYSTEM PROMPT] ({len(system_prompt)} chars): {system_prompt[:200]}...")
+    print(f"[KNOWLEDGE CHUNKS] Found {len(knowledge_chunks)} chunks")
+    for i, chunk in enumerate(knowledge_chunks):
+        print(f"  Chunk {i+1} (similarity={chunk.get('similarity', 'N/A')}): {chunk['content'][:100]}...")
+    print(f"[SESSION HISTORY] {len(session_messages)} messages in context")
+    print(f"[USER MESSAGE] {user_message}")
+    print(f"[TOTAL MESSAGES TO AI] {len(messages)} messages")
+    print(f"[FULL PAYLOAD] {messages}")
+    print("=" * 60)
+
     # 5. Call OpenRouter
     completion = await openrouter_client.chat.completions.create(
         model=settings.OPENROUTER_MODEL,
@@ -199,6 +216,19 @@ async def generate_response_stream(
     messages = [{"role": "system", "content": system_content}]
     messages.extend(session_messages)
     messages.append({"role": "user", "content": user_message})
+
+    # ── DEBUG LOGS ──
+    print("=" * 60)
+    print(f"[generate_response_stream] Room: {room_id} | Type: {room_type}")
+    print(f"[SYSTEM PROMPT] ({len(system_prompt)} chars): {system_prompt[:200]}...")
+    print(f"[KNOWLEDGE CHUNKS] Found {len(knowledge_chunks)} chunks")
+    for i, chunk in enumerate(knowledge_chunks):
+        print(f"  Chunk {i+1} (similarity={chunk.get('similarity', 'N/A')}): {chunk['content'][:100]}...")
+    print(f"[SESSION HISTORY] {len(session_messages)} messages in context")
+    print(f"[USER MESSAGE] {user_message}")
+    print(f"[TOTAL MESSAGES TO AI] {len(messages)} messages")
+    print(f"[FULL PAYLOAD] {messages}")
+    print("=" * 60)
 
     # Stream from OpenRouter
     stream = await openrouter_client.chat.completions.create(
