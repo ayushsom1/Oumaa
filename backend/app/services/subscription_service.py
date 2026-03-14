@@ -3,17 +3,19 @@ from app.core import cache
 
 
 class SubscriptionService:
-    def get_plans(self) -> list[dict]:
-        cached = cache.get("subscription_plans")
+    def get_plans(self, currency: str = "USD") -> list[dict]:
+        cache_key = f"subscription_plans:{currency}"
+        cached = cache.get(cache_key)
         if cached is not None:
             return cached
         result = (
             supabase.table("subscription_plans")
             .select("*")
             .eq("is_active", True)
+            .eq("currency", currency)
             .execute()
         )
-        cache.set("subscription_plans", result.data, ttl=600)
+        cache.set(cache_key, result.data, ttl=600)
         return result.data
 
     def get_user_subscription_status(self, user_id: str, room_type: str) -> dict:

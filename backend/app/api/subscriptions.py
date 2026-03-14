@@ -18,8 +18,8 @@ def _require_stripe():
 
 
 @router.get("/plans")
-async def list_plans():
-    return subscription_service.get_plans()
+async def list_plans(currency: str = "USD"):
+    return subscription_service.get_plans(currency=currency.upper())
 
 
 @router.get("/status/{room_type}")

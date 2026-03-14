@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-interface CurrencyInfo {
+export interface CurrencyInfo {
   currency: string;
   symbol: string;
   locale: string;
@@ -18,24 +18,16 @@ const DEFAULT_CURRENCY: CurrencyInfo = {
   locale: "en-US",
 };
 
-// Prices in smallest unit per room type per currency
-// Me Room is free for everyone
-const PRICES: Record<string, Record<string, number>> = {
-  USD: { me: 0, us: 2500, coach: 3500 },
-  INR: { me: 0, us: 199900, coach: 99900 },
-};
-
 export function useCurrency() {
   const [currencyInfo, setCurrencyInfo] = useState<CurrencyInfo>(DEFAULT_CURRENCY);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    async function detectCountry() {
+    function detectCountry() {
       try {
-        // Use timezone-based detection as primary method (no external API needed)
+        // Use timezone-based detection as primary method
         const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
         if (tz && tz.startsWith("Asia/")) {
-          // Check for Indian timezones
           const indianTimezones = ["Asia/Kolkata", "Asia/Calcutta", "Asia/Chennai", "Asia/Mumbai"];
           if (indianTimezones.includes(tz)) {
             setCurrencyInfo(CURRENCY_MAP.IN);
@@ -64,23 +56,5 @@ export function useCurrency() {
     detectCountry();
   }, []);
 
-  function formatPrice(roomType: string): string {
-    const priceMap = PRICES[currencyInfo.currency] || PRICES.USD;
-    const priceCents = priceMap[roomType] ?? 0;
-
-    if (priceCents === 0) return "Free";
-
-    const amount = priceCents / 100;
-    if (currencyInfo.currency === "INR") {
-      return `₹${amount.toLocaleString("en-IN")}`;
-    }
-    return `$${amount.toFixed(0)}`;
-  }
-
-  function getPriceCents(roomType: string): number {
-    const priceMap = PRICES[currencyInfo.currency] || PRICES.USD;
-    return priceMap[roomType] ?? 0;
-  }
-
-  return { currencyInfo, formatPrice, getPriceCents, loading };
+  return { currencyInfo, loading };
 }

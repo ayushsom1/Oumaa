@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { api } from "@/lib/api";
 import type { Plan } from "@/hooks/useSubscription";
-import { useCurrency } from "@/hooks/useCurrency";
 
 const typeConfig: Record<
   string,
@@ -106,7 +105,6 @@ export function PlanCard({
 }) {
   const [loading, setLoading] = useState(false);
   const config = typeConfig[plan.room_type] ?? typeConfig.me;
-  const { formatPrice } = useCurrency();
 
   async function handleCheckout() {
     setLoading(true);
@@ -160,7 +158,11 @@ export function PlanCard({
       {/* Price */}
       <div className="mb-5" suppressHydrationWarning>
         <span className="text-3xl font-bold text-gray-900" suppressHydrationWarning>
-          {formatPrice(plan.room_type)}
+          {plan.price_cents === 0
+            ? "Free"
+            : plan.currency === "INR"
+              ? `₹${(plan.price_cents / 100).toLocaleString("en-IN")}`
+              : `$${(plan.price_cents / 100).toFixed(0)}`}
         </span>
         {plan.price_cents > 0 && (
           <span className="text-sm text-gray-400">/{plan.billing_interval}</span>
