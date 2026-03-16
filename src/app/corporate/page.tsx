@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Navbar } from "@/components/landing/Navbar";
 import { Footer } from "@/components/landing/Footer";
 
-/* ── Icon components ── */
+/* ── Small pill icons ── */
 
 function BoltIcon() {
   return (
@@ -139,7 +139,7 @@ export default function CorporatePage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
           {/* Pilot offer */}
           <div>
-            <div className="rounded-2xl bg-white mb-5 overflow-hidden relative">
+            <div className="rounded-2xl bg-[#0a0a0a] mb-5 overflow-hidden relative">
               <Image
                 src="/images/corporate-pilot-offer.png"
                 alt="Corporate pilot offer"
@@ -160,7 +160,7 @@ export default function CorporatePage() {
 
           {/* Trust checkpoint */}
           <div>
-            <div className="rounded-2xl bg-white mb-5 overflow-hidden relative">
+            <div className="rounded-2xl bg-[#0a0a0a] mb-5 overflow-hidden relative">
               <Image
                 src="/images/trust-checkpoint.png"
                 alt="Trust checkpoint - Privacy, Security, Transparency"
@@ -218,7 +218,7 @@ export default function CorporatePage() {
       <section className="max-w-3xl mx-auto px-4 sm:px-6 pb-14 sm:pb-20">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
           <div>
-            <div className="aspect-[4/3] rounded-2xl bg-white mb-5 overflow-hidden relative">
+            <div className="aspect-[4/3] rounded-2xl bg-[#0a0a0a] mb-5 overflow-hidden relative">
               <Image
                 src="/images/how-it-works.png"
                 alt="How it works - Book a Demo, Launch Pilot, Review & Scale"
@@ -237,7 +237,7 @@ export default function CorporatePage() {
           </div>
 
           <div>
-            <div className="aspect-[4/3] rounded-2xl bg-white mb-5 overflow-hidden relative">
+            <div className="aspect-[4/3] rounded-2xl bg-[#0a0a0a] mb-5 overflow-hidden relative">
               <Image
                 src="/images/three-core-rooms.png"
                 alt="Three core rooms - Me Room, Us Room, Coach Room"
@@ -270,13 +270,12 @@ export default function CorporatePage() {
 
       {/* ── Built for trust card ── */}
       <section className="max-w-3xl mx-auto px-4 sm:px-6 pb-14 sm:pb-20">
-        <div className="rounded-2xl bg-white overflow-hidden relative mb-6 max-w-md mx-auto">
+        <div className="rounded-2xl bg-[#0a0a0a] overflow-hidden relative mb-6 max-w-md mx-auto">
           <Image
             src="/images/built-for-trust.png"
             alt="Built for Trust"
             width={600}
             height={600}
-            quality={100}
             className="w-full h-auto"
           />
         </div>
