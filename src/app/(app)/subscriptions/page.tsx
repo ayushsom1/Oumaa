@@ -4,7 +4,7 @@ import { usePlans, useSubscriptionStatus } from "@/hooks/useSubscription";
 import { PlanCard } from "@/components/subscriptions/PlanCard";
 
 export default function SubscriptionsPage() {
-  const { data: plans, isLoading } = usePlans();
+  const { data: plans, isLoading, error } = usePlans();
   const meStatus = useSubscriptionStatus("me");
   const usStatus = useSubscriptionStatus("us");
   const coachStatus = useSubscriptionStatus("coach");
@@ -38,6 +38,22 @@ export default function SubscriptionsPage() {
           />
         </svg>
         Loading plans...
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="flex flex-col items-center justify-center py-16 text-center">
+        <p className="text-sm text-red-500 mb-3">
+          Unable to load subscription plans. Please try again.
+        </p>
+        <button
+          onClick={() => window.location.reload()}
+          className="px-4 py-2 text-sm font-medium bg-[#111827] text-white rounded-xl hover:bg-gray-800 transition-colors"
+        >
+          Reload
+        </button>
       </div>
     );
   }

@@ -13,7 +13,21 @@ export function Providers({ children }: { children: React.ReactNode }) {
           queries: {
             staleTime: 5 * 60 * 1000,   // 5 min — most data doesn't change often
             gcTime: 30 * 60 * 1000,      // Keep unused cache for 30 min
-            retry: 1,
+            retry: (failureCount, error) => {
+              // Don't retry more than 2 times
+              if (failureCount >= 2) return false;
+              // Retry auth errors once — the token may not have been ready
+              const msg = (error as Error)?.message ?? "";
+              if (msg.includes("401") || msg.includes("Not authenticated")) {
+                return true;
+              }
+              // Retry server errors once
+              if (msg.includes("500") || msg.includes("502") || msg.includes("503")) {
+                return true;
+              }
+              return failureCount < 1;
+            },
+            retryDelay: (attempt) => Math.min(1000 * 2 ** attempt, 5000),
             refetchOnWindowFocus: false,  // Don't refetch on tab switch
           },
         },

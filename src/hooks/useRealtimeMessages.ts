@@ -30,10 +30,20 @@ export function useRealtimeMessages(roomId: string) {
     setOnlineUsers([]);
     setLoading(true);
 
-    async function connectSSE() {
+    async function connectSSE(retries = 3) {
       const { data } = await supabase.auth.getSession();
       const token = data.session?.access_token;
-      if (!token || !alive) return;
+      if (!alive) return;
+
+      if (!token) {
+        // Session not ready yet — retry after a short delay
+        if (retries > 0) {
+          setTimeout(() => alive && connectSSE(retries - 1), 1000);
+        } else {
+          setLoading(false); // Give up — show empty state instead of infinite spinner
+        }
+        return;
+      }
 
       const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
       const url = `${apiUrl}/api/v1/rooms/us/${roomId}/stream?token=${encodeURIComponent(token)}`;

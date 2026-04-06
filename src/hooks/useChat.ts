@@ -40,12 +40,29 @@ export function useChat(roomId: string, roomType: "me" | "coach" = "me") {
       );
 
       try {
-        // Get auth token
+        // Get auth token — getSession() is async and always returns fresh state
         const {
           data: { session },
         } = await supabase.auth.getSession();
         const token = session?.access_token;
-        if (!token) throw new Error("Not authenticated");
+
+        if (!token) {
+          // Session not ready yet — fall back to non-streaming (api.post awaits token)
+          const result = await api.post<{ response: string }>(
+            `${prefix}/messages`,
+            { content }
+          );
+          queryClient.setQueryData<{ messages: ChatMessage[] }>(
+            ["session", roomType, roomId],
+            (old) => ({
+              messages: [
+                ...(old?.messages ?? []),
+                { role: "assistant", content: result.response },
+              ],
+            })
+          );
+          return;
+        }
 
         // Try streaming endpoint
         abortRef.current = new AbortController();
