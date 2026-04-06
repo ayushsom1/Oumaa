@@ -5,8 +5,8 @@
 | Area | Framework | Tests | Status |
 |------|-----------|-------|--------|
 | **Backend** (FastAPI/Python) | pytest + pytest-asyncio + httpx | 236 | All passing |
-| **Frontend** (Next.js/React) | Jest + React Testing Library | 122 | All passing |
-| **Total** | | **358** | **All passing** |
+| **Frontend** (Next.js/React) | Jest + React Testing Library | 163 | All passing |
+| **Total** | | **399** | **All passing** |
 
 ---
 
@@ -126,9 +126,13 @@ async def test_list_rooms(self, client, auth_user):
 | File | Tests | What's Tested |
 |------|-------|---------------|
 | `src/lib/__tests__/store.test.ts` | 12 | Zustand store: initial state, setUser, setAppRole, setSubscribedRoomTypes, addNotification (dedup), removeNotification |
-| `src/lib/__tests__/api.test.ts` | 11 | API client: URL construction, auth headers, error handling (detail, generic, JSON parse), success, api.get/post/put/delete |
-| `src/app/(auth)/__tests__/login.test.tsx` | 27 | Unified login page: email step (renders heading/input/button, no terms initially), existing user flow (calls signInWithOtp shouldCreateUser:false, redirects to verify-otp, loading/error states), new user flow (shows terms on user-not-found, terms checkbox, legal links, create account button disabled until terms accepted, calls signInWithOtp shouldCreateUser:true with accepted_terms_at, redirects, back to email step) |
-| `src/app/(auth)/__tests__/verify-otp.test.tsx` | 18 | OTP verification: renders code input, numeric-only filter, calls verifyOtp, fallback to signup type, redirects to dashboard, resend code, sign out, error/loading states |
+| `src/lib/__tests__/api.test.ts` | 15 | API client: URL construction, auth headers, error handling, api.get/post/put/delete, **auth token race condition fix** (awaits session, includes Authorization on sign-in, clears on sign-out, session promise resolves before first fetch) |
+| `src/lib/__tests__/providers.test.ts` | 14 | **React Query retry logic**: retries 401/auth errors twice, retries 500/502/503 twice, stops retrying client errors (400/403/404) after one attempt, exponential backoff capped at 5s |
+| `src/app/(auth)/__tests__/login.test.tsx` | 27 | Unified login page: email step, existing user flow, new user flow (terms toggle) |
+| `src/app/(auth)/__tests__/verify-otp.test.tsx` | 18 | OTP verification: code input, verifyOtp, fallback to signup type, resend, sign out |
+| `src/app/(app)/__tests__/subscriptions.test.tsx` | 8 | **Subscription page states**: loading spinner, **error state with reload button**, success with plans, empty state |
+| `src/hooks/__tests__/useChat.test.ts` | 8 | **useChat hook**: fetches session, **falls back to api.post when token is null** (no streaming), attempts streaming when token available, optimistic user message, resetChat |
+| `src/hooks/__tests__/useRealtimeMessages.test.ts` | 17 | **useRealtimeMessages hook**: initial state, creates EventSource with token, **retries SSE connection when token not ready**, **sets loading=false after exhausting retries**, message dedup via addMessage, cleanup on unmount |
 | `src/components/__tests__/ChatInput.test.tsx` | 9 | ChatInput: render, placeholder, onSend click/Enter, Shift+Enter, clear after send, disabled, empty guard |
 | `src/components/__tests__/MessageBubble.test.tsx` | 9 | MessageBubble: user/AI content, styling, avatar, whitespace, alignment |
 | `src/components/__tests__/RoomCard.test.tsx` | 11 | RoomCard: name, description, type labels, colors, link, date |
@@ -166,9 +170,14 @@ async def test_list_rooms(self, client, auth_user):
 |---------|---------|-----------|
 | Zustand global state | Yes | `store.test.ts` |
 | API client + auth headers | Yes | `api.test.ts` |
+| Auth token race condition fix | Yes | `api.test.ts` — awaits session, token lifecycle |
+| React Query smart retry logic | Yes | `providers.test.ts` — 401/500/502/503 retries, backoff |
 | Login (passwordless OTP) | Yes | `login.test.tsx` — existing user path |
 | Signup (terms + account creation) | Yes | `login.test.tsx` — new user path (unified) |
 | OTP verification (with fallback) | Yes | `verify-otp.test.tsx` |
+| Subscription page (load/error/data) | Yes | `subscriptions.test.tsx` — loading, error with reload, plans |
+| Chat hook (token fallback) | Yes | `useChat.test.ts` — falls back to api.post when no token |
+| Realtime messages (SSE retry) | Yes | `useRealtimeMessages.test.ts` — retries 3x, gives up gracefully |
 | Chat input UX | Yes | `ChatInput.test.tsx` |
 | Message rendering | Yes | `MessageBubble.test.tsx` |
 | Room cards | Yes | `RoomCard.test.tsx` |

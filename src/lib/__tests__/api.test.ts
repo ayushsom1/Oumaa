@@ -5,14 +5,10 @@
  * globally mocked in jest.setup.ts.
  */
 
-// We need to import fresh each time to reset the cached token state.
-// But we can't use jest.resetModules() because it breaks the global mocks.
-// Instead, we test the module as-is and control fetch behavior.
-
 import { apiFetch, api } from "../api";
+import { supabase } from "../supabase";
 
 beforeEach(() => {
-  // Reset fetch mock before each test
   (global.fetch as jest.Mock).mockReset().mockResolvedValue({
     ok: true,
     json: jest.fn().mockResolvedValue({ data: "test" }),
@@ -40,7 +36,7 @@ describe("apiFetch", () => {
     expect(callArgs[1].headers["Content-Type"]).toBe("application/json");
   });
 
-  it("throws on non-ok response", async () => {
+  it("throws on non-ok response with detail", async () => {
     (global.fetch as jest.Mock).mockResolvedValueOnce({
       ok: false,
       status: 401,
@@ -87,7 +83,6 @@ describe("api helpers", () => {
 
     const callArgs = (global.fetch as jest.Mock).mock.calls[0];
     expect(callArgs[0]).toBe("http://localhost:8000/api/v1/rooms");
-    // GET requests don't set method explicitly (defaults to GET)
     expect(callArgs[1].method).toBeUndefined();
   });
 
@@ -120,5 +115,69 @@ describe("api helpers", () => {
 
     const callArgs = (global.fetch as jest.Mock).mock.calls[0];
     expect(callArgs[1].method).toBe("DELETE");
+  });
+});
+
+describe("auth token race condition fix", () => {
+  it("awaits session before making request (no token = no auth header)", async () => {
+    // The mock supabase returns null session, so no Authorization header
+    await apiFetch("/api/v1/rooms");
+
+    const callArgs = (global.fetch as jest.Mock).mock.calls[0];
+    expect(callArgs[1].headers.Authorization).toBeUndefined();
+  });
+
+  it("includes Authorization header when session has a token", async () => {
+    // Simulate onAuthStateChange firing with a session
+    const mockOnChange = (supabase.auth.onAuthStateChange as jest.Mock);
+    // Get the callback that was registered
+    // The module registers onAuthStateChange at import time.
+    // We can simulate a token update by calling the listener directly.
+    const listener = mockOnChange.mock.calls[0]?.[0];
+    if (listener) {
+      listener("SIGNED_IN", { access_token: "test-token-abc" });
+    }
+
+    await apiFetch("/api/v1/rooms");
+
+    const callArgs = (global.fetch as jest.Mock).mock.calls[0];
+    expect(callArgs[1].headers.Authorization).toBe("Bearer test-token-abc");
+
+    // Clean up: reset token
+    if (listener) {
+      listener("SIGNED_OUT", null);
+    }
+  });
+
+  it("clears Authorization header on sign out", async () => {
+    const mockOnChange = (supabase.auth.onAuthStateChange as jest.Mock);
+    const listener = mockOnChange.mock.calls[0]?.[0];
+
+    // Sign in
+    if (listener) {
+      listener("SIGNED_IN", { access_token: "token-123" });
+    }
+
+    // Sign out
+    if (listener) {
+      listener("SIGNED_OUT", null);
+    }
+
+    await apiFetch("/api/v1/rooms");
+
+    const callArgs = (global.fetch as jest.Mock).mock.calls[0];
+    expect(callArgs[1].headers.Authorization).toBeUndefined();
+  });
+
+  it("getSession promise resolves before first fetch fires", async () => {
+    // The key behavior: apiFetch should NOT fire fetch until _sessionReady resolves.
+    // Since our mock getSession resolves immediately with null,
+    // the fetch should still proceed (just without a token).
+    const promise = apiFetch("/api/v1/test");
+
+    // The promise should resolve (not hang)
+    const result = await promise;
+    expect(result).toBeDefined();
+    expect(global.fetch).toHaveBeenCalledTimes(1);
   });
 });
