@@ -41,9 +41,15 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(url, { headers: supabaseResponse.headers });
   }
 
+  // Redirect /signup to /login (unified auth page)
+  if (request.nextUrl.pathname.startsWith("/signup")) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/login";
+    return NextResponse.redirect(url);
+  }
+
   const isAuthPage =
     request.nextUrl.pathname.startsWith("/login") ||
-    request.nextUrl.pathname.startsWith("/signup") ||
     request.nextUrl.pathname.startsWith("/verify-otp");
 
   const publicPaths = ["/", "/rooms", "/how-it-works", "/safety", "/terms", "/about", "/contact", "/journal", "/privacy", "/legal", "/confidentiality", "/corporate"];
@@ -69,12 +75,11 @@ export async function middleware(request: NextRequest) {
     request.nextUrl.searchParams.has("reset") ||
     request.nextUrl.searchParams.has("error");
 
-  // Redirect logged-in users from login/signup to dashboard (but not from verify-otp)
+  // Redirect logged-in users from login to dashboard
   if (
     user &&
     !hasAuthCallback &&
-    (request.nextUrl.pathname.startsWith("/login") ||
-      request.nextUrl.pathname.startsWith("/signup"))
+    request.nextUrl.pathname.startsWith("/login")
   ) {
     const url = request.nextUrl.clone();
     url.pathname = "/dashboard";
