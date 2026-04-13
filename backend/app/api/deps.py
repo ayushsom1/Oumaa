@@ -1,6 +1,7 @@
 import time
 import httpx
 import jwt
+import sentry_sdk
 from jwt import PyJWKClient, InvalidTokenError
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
@@ -58,11 +59,7 @@ def _get_user_role(user_id: str) -> str:
         return cached
 
     profile = (
-        sb.table("profiles")
-        .select("role")
-        .eq("id", user_id)
-        .maybe_single()
-        .execute()
+        sb.table("profiles").select("role").eq("id", user_id).maybe_single().execute()
     )
     role = "user"
     if profile and profile.data and profile.data.get("role"):
@@ -85,6 +82,9 @@ async def get_current_user(
             )
 
         app_role = _get_user_role(user_id)
+
+        # Tag Sentry events with authenticated user info
+        sentry_sdk.set_user({"id": user_id, "email": payload.get("email")})
 
         return {
             "id": user_id,

@@ -1,5 +1,6 @@
 "use client";
 
+import * as Sentry from "@sentry/nextjs";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useState, useEffect } from "react";
 
@@ -29,6 +30,14 @@ export function Providers({ children }: { children: React.ReactNode }) {
             },
             retryDelay: (attempt) => Math.min(1000 * 2 ** attempt, 5000),
             refetchOnWindowFocus: false,  // Don't refetch on tab switch
+          },
+          mutations: {
+            onError: (error) => {
+              // Report all mutation failures to Sentry
+              Sentry.captureException(error, {
+                tags: { source: "react-query-mutation" },
+              });
+            },
           },
         },
       })
