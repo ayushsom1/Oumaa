@@ -4,7 +4,11 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 from slowapi import Limiter
 from slowapi.util import get_remote_address
-from app.api.deps import get_current_user, require_admin, verify_token  # require_mfa disabled
+from app.api.deps import (
+    get_current_user,
+    require_admin,
+    verify_token,
+)  # require_mfa disabled
 from app.services.room_service import room_service
 from app.services.subscription_service import subscription_service
 from app.services.ws_manager import event_manager, user_event_manager
@@ -39,7 +43,9 @@ async def enter_room(
 ):
     """Get or create the user's single room of this type. One room per type per user."""
     if room_type not in ("me", "us", "coach"):
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid room type")
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid room type"
+        )
     if user["role"] != "admin":
         _check_subscription(user["id"], room_type)
     return room_service.get_or_create_room(room_type, user["id"])
@@ -70,10 +76,14 @@ async def notification_stream(request: Request, token: str = ""):
     """SSE endpoint for user-level notifications (invitations, etc.).
     Auth via query param since EventSource can't set headers."""
     if not token:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Token required")
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED, detail="Token required"
+        )
     user = verify_token(token)
     if not user:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid token")
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid token"
+        )
 
     queue = user_event_manager.subscribe(user["id"])
 
@@ -106,7 +116,9 @@ async def list_all_rooms(user: dict = Depends(require_admin)):
     """Admin endpoint: list all rooms with system prompts and owner info."""
     result = (
         supabase.table("rooms")
-        .select("id, type, name, system_prompt, status, created_at, profiles!rooms_created_by_fkey(display_name, email)")
+        .select(
+            "id, type, name, system_prompt, status, created_at, profiles!rooms_created_by_fkey(display_name, email)"
+        )
         .order("created_at", desc=True)
         .execute()
     )
@@ -176,7 +188,9 @@ async def update_user_role(
 ):
     """Admin endpoint: update a user's role."""
     if body.role not in ("user", "admin"):
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid role")
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid role"
+        )
     supabase.table("profiles").update({"role": body.role}).eq("id", user_id).execute()
     return {"status": "updated", "user_id": user_id, "role": body.role}
 
@@ -229,9 +243,13 @@ async def get_room_analytics(
             .in_("id", list(user_ids_set))
             .execute()
         )
-        email_map = {p["id"]: p.get("display_name") or p.get("email") for p in profiles.data}
+        email_map = {
+            p["id"]: p.get("display_name") or p.get("email") for p in profiles.data
+        }
         for msg in messages:
-            msg["user_name"] = email_map.get(msg.get("user_id"), "AI") if msg.get("user_id") else "AI"
+            msg["user_name"] = (
+                email_map.get(msg.get("user_id"), "AI") if msg.get("user_id") else "AI"
+            )
     else:
         for msg in messages:
             msg["user_name"] = "AI"
@@ -243,7 +261,9 @@ async def get_room_analytics(
 async def get_room(room_id: str, user: dict = Depends(get_current_user)):
     room = room_service.get_room(room_id, user["id"])
     if not room:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Room not found")
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Room not found"
+        )
     # Check subscription for non-admin users who are the room owner
     # Invited members (non-owner) don't need their own subscription
     if user["role"] != "admin" and room.get("my_role") == "owner":
@@ -258,7 +278,9 @@ async def get_room(room_id: str, user: dict = Depends(get_current_user)):
 @router.get("/{room_id}/members")
 async def get_room_members(room_id: str, user: dict = Depends(get_current_user)):
     if not room_service.is_member(room_id, user["id"]):
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not a member")
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN, detail="Not a member"
+        )
     return room_service.get_room_members(room_id)
 
 
@@ -285,7 +307,9 @@ async def upsert_system_prompt(
 ):
     """Upsert the active system prompt for a room type (me, us, coach)."""
     if room_type not in ("me", "us", "coach"):
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid room type")
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid room type"
+        )
 
     # Check if an active prompt already exists for this room type
     existing = (
@@ -299,9 +323,9 @@ async def upsert_system_prompt(
 
     if existing and existing.data:
         # Update existing
-        supabase.table("system_prompts").update(
-            {"prompt_text": body.prompt_text}
-        ).eq("id", existing.data["id"]).execute()
+        supabase.table("system_prompts").update({"prompt_text": body.prompt_text}).eq(
+            "id", existing.data["id"]
+        ).execute()
     else:
         # Insert new
         supabase.table("system_prompts").insert(
@@ -325,7 +349,9 @@ async def invite_to_room(
     room_id: str, body: InviteRequest, user: dict = Depends(get_current_user)
 ):
     if not room_service.is_member(room_id, user["id"]):
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not a member")
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN, detail="Not a member"
+        )
     try:
         invitation = room_service.invite_member(room_id, user["id"], body.email)
     except ValueError as e:
@@ -333,6 +359,7 @@ async def invite_to_room(
 
     # Send invitation email
     from app.services.email_service import send_invitation_email
+
     frontend_url = settings.FRONTEND_URL.split(",")[0].strip()
     room_link = f"{frontend_url}/rooms/{room_id}?invite={invitation['token']}"
     send_invitation_email(body.email, room_link)
@@ -340,28 +367,37 @@ async def invite_to_room(
     # Push real-time notification to invited user if they exist
     target_user_id = invitation.pop("target_user_id", None)
     if target_user_id:
-        room = supabase.table("rooms").select("name").eq("id", room_id).maybe_single().execute()
+        room = (
+            supabase.table("rooms")
+            .select("name")
+            .eq("id", room_id)
+            .maybe_single()
+            .execute()
+        )
         room_name = room.data["name"] if room.data else "Room"
-        await user_event_manager.send_to_user(target_user_id, {
-            "type": "invitation_received",
-            "invitation": {
-                "id": invitation["id"],
-                "token": invitation["token"],
-                "room_id": room_id,
-                "room_name": room_name,
-                "inviter_email": user.get("email", "Someone"),
+        await user_event_manager.send_to_user(
+            target_user_id,
+            {
+                "type": "invitation_received",
+                "invitation": {
+                    "id": invitation["id"],
+                    "token": invitation["token"],
+                    "room_id": room_id,
+                    "room_name": room_name,
+                    "inviter_email": user.get("email", "Someone"),
+                },
             },
-        })
+        )
 
     return invitation
 
 
 @router.get("/us/{room_id}/invitations")
-async def list_room_invitations(
-    room_id: str, user: dict = Depends(get_current_user)
-):
+async def list_room_invitations(room_id: str, user: dict = Depends(get_current_user)):
     if not room_service.is_member(room_id, user["id"]):
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not a member")
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN, detail="Not a member"
+        )
     return room_service.get_room_invitations(room_id)
 
 
@@ -388,10 +424,15 @@ class MessageRequest(BaseModel):
 @router.post("/me/{room_id}/messages")
 @limiter.limit("20/minute")
 async def send_me_room_message(
-    request: Request, room_id: str, body: MessageRequest, user: dict = Depends(get_current_user)
+    request: Request,
+    room_id: str,
+    body: MessageRequest,
+    user: dict = Depends(get_current_user),
 ):
     if not room_service.is_member(room_id, user["id"]):
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not a member")
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN, detail="Not a member"
+        )
     result = await generate_response(room_id, user["id"], body.content)
     return result
 
@@ -399,18 +440,33 @@ async def send_me_room_message(
 @router.post("/me/{room_id}/messages/stream")
 @limiter.limit("20/minute")
 async def stream_me_room_message(
-    request: Request, room_id: str, body: MessageRequest, user: dict = Depends(get_current_user)
+    request: Request,
+    room_id: str,
+    body: MessageRequest,
+    user: dict = Depends(get_current_user),
 ):
     """Stream AI response token-by-token for Me Room. Much faster perceived speed."""
     if not room_service.is_member(room_id, user["id"]):
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not a member")
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN, detail="Not a member"
+        )
 
     import json
+    import logging
+
+    logger = logging.getLogger(__name__)
 
     async def event_stream():
-        async for token in generate_response_stream(room_id, user["id"], body.content):
-            # JSON-encode to safely handle newlines/special chars in tokens
-            yield f"data: {json.dumps(token)}\n\n"
+        try:
+            async for token in generate_response_stream(
+                room_id, user["id"], body.content
+            ):
+                # JSON-encode to safely handle newlines/special chars in tokens
+                yield f"data: {json.dumps(token)}\n\n"
+        except Exception as e:
+            logger.exception(f"Stream error for room {room_id}: {e}")
+            # Send error event so frontend can display it
+            yield f"data: {json.dumps({'error': str(e)})}\n\n"
         yield "data: [DONE]\n\n"
 
     return StreamingResponse(
@@ -427,7 +483,9 @@ async def stream_me_room_message(
 @router.post("/me/{room_id}/new-chat")
 async def new_me_room_chat(room_id: str, user: dict = Depends(get_current_user)):
     if not room_service.is_member(room_id, user["id"]):
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not a member")
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN, detail="Not a member"
+        )
     await reset_session(room_id, user["id"])
     return {"status": "session_reset"}
 
@@ -435,7 +493,9 @@ async def new_me_room_chat(room_id: str, user: dict = Depends(get_current_user))
 @router.get("/me/{room_id}/session")
 async def get_me_room_session(room_id: str, user: dict = Depends(get_current_user)):
     if not room_service.is_member(room_id, user["id"]):
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not a member")
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN, detail="Not a member"
+        )
     messages = await get_session(room_id, user["id"])
     return {"messages": messages}
 
@@ -457,16 +517,30 @@ async def us_room_stream(room_id: str, request: Request, token: str = ""):
     """SSE endpoint — streams new messages in real time.
     Auth via query param since EventSource can't set headers."""
     if not token:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Token required")
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED, detail="Token required"
+        )
     user = verify_token(token)
     if not user:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid token")
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid token"
+        )
     if not room_service.is_member(room_id, user["id"]):
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not a member")
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN, detail="Not a member"
+        )
 
     # Get user display name and membership role
-    profile = supabase.table("profiles").select("display_name").eq("id", user["id"]).maybe_single().execute()
-    user_name = profile.data["display_name"] if profile.data else user.get("email", "User")
+    profile = (
+        supabase.table("profiles")
+        .select("display_name")
+        .eq("id", user["id"])
+        .maybe_single()
+        .execute()
+    )
+    user_name = (
+        profile.data["display_name"] if profile.data else user.get("email", "User")
+    )
     user_info = {"id": user["id"], "email": user.get("email"), "name": user_name}
 
     membership = (
@@ -482,11 +556,14 @@ async def us_room_stream(room_id: str, request: Request, token: str = ""):
     queue = event_manager.subscribe(room_id, user_info)
 
     # Broadcast that this user joined
-    await event_manager.broadcast(room_id, {
-        "type": "user_joined",
-        "user": user_info,
-        "connected_users": event_manager.get_online_users(room_id),
-    })
+    await event_manager.broadcast(
+        room_id,
+        {
+            "type": "user_joined",
+            "user": user_info,
+            "connected_users": event_manager.get_online_users(room_id),
+        },
+    )
 
     async def generate():
         try:
@@ -503,20 +580,25 @@ async def us_room_stream(room_id: str, request: Request, token: str = ""):
 
             # Remove non-owner members when they disconnect
             if not is_owner:
-                supabase.table("room_members").delete().eq(
-                    "room_id", room_id
-                ).eq("user_id", user["id"]).execute()
+                supabase.table("room_members").delete().eq("room_id", room_id).eq(
+                    "user_id", user["id"]
+                ).execute()
                 # Also clear any pending invitations for this user
-                supabase.table("room_invitations").update(
-                    {"status": "expired"}
-                ).eq("room_id", room_id).eq("invited_email", user.get("email")).eq("status", "accepted").execute()
+                supabase.table("room_invitations").update({"status": "expired"}).eq(
+                    "room_id", room_id
+                ).eq("invited_email", user.get("email")).eq(
+                    "status", "accepted"
+                ).execute()
 
             # Broadcast updated user list
-            await event_manager.broadcast(room_id, {
-                "type": "user_left",
-                "user": user_info,
-                "connected_users": event_manager.get_online_users(room_id),
-            })
+            await event_manager.broadcast(
+                room_id,
+                {
+                    "type": "user_left",
+                    "user": user_info,
+                    "connected_users": event_manager.get_online_users(room_id),
+                },
+            )
 
     return StreamingResponse(
         generate(),
@@ -545,14 +627,14 @@ async def leave_us_room(room_id: str, user: dict = Depends(get_current_user)):
     if membership.data["role"] == "owner":
         return {"status": "owner_cannot_leave"}
 
-    supabase.table("room_members").delete().eq(
-        "room_id", room_id
-    ).eq("user_id", user["id"]).execute()
+    supabase.table("room_members").delete().eq("room_id", room_id).eq(
+        "user_id", user["id"]
+    ).execute()
 
     # Expire accepted invitations for this user
-    supabase.table("room_invitations").update(
-        {"status": "expired"}
-    ).eq("room_id", room_id).eq("invited_email", user.get("email")).eq("status", "accepted").execute()
+    supabase.table("room_invitations").update({"status": "expired"}).eq(
+        "room_id", room_id
+    ).eq("invited_email", user.get("email")).eq("status", "accepted").execute()
 
     return {"status": "left"}
 
@@ -561,7 +643,9 @@ async def leave_us_room(room_id: str, user: dict = Depends(get_current_user)):
 async def get_us_room_messages(room_id: str, user: dict = Depends(get_current_user)):
     """Fetch existing messages for a Us Room."""
     if not room_service.is_member(room_id, user["id"]):
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not a member")
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN, detail="Not a member"
+        )
     result = (
         supabase.table("messages")
         .select("id, room_id, user_id, content, is_ai_response, created_at")
@@ -573,7 +657,6 @@ async def get_us_room_messages(room_id: str, user: dict = Depends(get_current_us
     return result.data
 
 
-
 # =============================================
 # Coach Room Chat (REST - AI always responds, separate system prompt)
 # =============================================
@@ -582,10 +665,15 @@ async def get_us_room_messages(room_id: str, user: dict = Depends(get_current_us
 @router.post("/coach/{room_id}/messages")
 @limiter.limit("20/minute")
 async def send_coach_room_message(
-    request: Request, room_id: str, body: MessageRequest, user: dict = Depends(get_current_user)
+    request: Request,
+    room_id: str,
+    body: MessageRequest,
+    user: dict = Depends(get_current_user),
 ):
     if not room_service.is_member(room_id, user["id"]):
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not a member")
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN, detail="Not a member"
+        )
     result = await generate_response(room_id, user["id"], body.content)
     return result
 
@@ -593,11 +681,16 @@ async def send_coach_room_message(
 @router.post("/coach/{room_id}/messages/stream")
 @limiter.limit("20/minute")
 async def stream_coach_room_message(
-    request: Request, room_id: str, body: MessageRequest, user: dict = Depends(get_current_user)
+    request: Request,
+    room_id: str,
+    body: MessageRequest,
+    user: dict = Depends(get_current_user),
 ):
     """Stream AI response token-by-token for Coach Room."""
     if not room_service.is_member(room_id, user["id"]):
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not a member")
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN, detail="Not a member"
+        )
 
     import json
 
@@ -620,7 +713,9 @@ async def stream_coach_room_message(
 @router.post("/coach/{room_id}/new-chat")
 async def new_coach_room_chat(room_id: str, user: dict = Depends(get_current_user)):
     if not room_service.is_member(room_id, user["id"]):
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not a member")
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN, detail="Not a member"
+        )
     await reset_session(room_id, user["id"])
     return {"status": "session_reset"}
 
@@ -628,7 +723,9 @@ async def new_coach_room_chat(room_id: str, user: dict = Depends(get_current_use
 @router.get("/coach/{room_id}/session")
 async def get_coach_room_session(room_id: str, user: dict = Depends(get_current_user)):
     if not room_service.is_member(room_id, user["id"]):
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not a member")
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN, detail="Not a member"
+        )
     messages = await get_session(room_id, user["id"])
     return {"messages": messages}
 
@@ -643,53 +740,104 @@ async def end_coach_room_session(room_id: str, user: dict = Depends(get_current_
 @router.post("/us/{room_id}/message")
 @limiter.limit("30/minute")
 async def send_us_room_message(
-    request: Request, room_id: str, body: MessageRequest, user: dict = Depends(get_current_user)
+    request: Request,
+    room_id: str,
+    body: MessageRequest,
+    user: dict = Depends(get_current_user),
 ):
     if not room_service.is_member(room_id, user["id"]):
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not a member")
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN, detail="Not a member"
+        )
 
     # Save user message
-    saved = supabase.table("messages").insert(
-        {
-            "room_id": room_id,
-            "user_id": user["id"],
-            "content": body.content,
-            "is_ai_response": False,
-        }
-    ).execute()
+    saved = (
+        supabase.table("messages")
+        .insert(
+            {
+                "room_id": room_id,
+                "user_id": user["id"],
+                "content": body.content,
+                "is_ai_response": False,
+            }
+        )
+        .execute()
+    )
 
     user_msg = saved.data[0] if saved.data else None
 
     # Broadcast to all SSE subscribers in the room
     if user_msg:
-        await event_manager.broadcast(room_id, {"type": "new_message", "message": user_msg})
+        await event_manager.broadcast(
+            room_id, {"type": "new_message", "message": user_msg}
+        )
 
     result = {"status": "sent", "message": user_msg, "ai_response": None}
 
     # Check for @ai mention
     if "@ai" in body.content.lower():
         # Notify all users that AI is thinking
-        await event_manager.broadcast(room_id, {"type": "ai_thinking", "thinking": True})
-
-        ai_result = await generate_response(
-            room_id, user["id"], body.content, save_messages=False
+        await event_manager.broadcast(
+            room_id, {"type": "ai_thinking", "thinking": True}
         )
-        # Save AI response as a message
-        ai_saved = supabase.table("messages").insert(
-            {
-                "room_id": room_id,
-                "user_id": None,
-                "content": ai_result["response"],
-                "is_ai_response": True,
-                "ai_model_used": ai_result.get("model"),
-                "ai_tokens_used": ai_result.get("tokens_used"),
-                "response_time_ms": ai_result.get("response_time_ms"),
-            }
-        ).execute()
-        ai_msg = ai_saved.data[0] if ai_saved.data else None
-        # Broadcast AI response to all SSE subscribers
-        if ai_msg:
-            await event_manager.broadcast(room_id, {"type": "new_message", "message": ai_msg})
-        result["ai_response"] = ai_result
+
+        try:
+            ai_result = await generate_response(
+                room_id, user["id"], body.content, save_messages=False
+            )
+            # Save AI response as a message
+            ai_saved = (
+                supabase.table("messages")
+                .insert(
+                    {
+                        "room_id": room_id,
+                        "user_id": None,
+                        "content": ai_result["response"],
+                        "is_ai_response": True,
+                        "ai_model_used": ai_result.get("model"),
+                        "ai_tokens_used": ai_result.get("tokens_used"),
+                        "response_time_ms": ai_result.get("response_time_ms"),
+                    }
+                )
+                .execute()
+            )
+            ai_msg = ai_saved.data[0] if ai_saved.data else None
+            # Broadcast AI response to all SSE subscribers
+            if ai_msg:
+                await event_manager.broadcast(
+                    room_id, {"type": "new_message", "message": ai_msg}
+                )
+            result["ai_response"] = ai_result
+        except Exception as e:
+            import logging
+
+            logging.getLogger(__name__).exception(
+                f"AI response failed for Us Room {room_id}: {e}"
+            )
+            # Broadcast that AI is done thinking (even on error)
+            await event_manager.broadcast(
+                room_id, {"type": "ai_thinking", "thinking": False}
+            )
+            # Save an error message so users know AI failed
+            error_msg = (
+                "Sorry, I couldn't generate a response right now. Please try again."
+            )
+            ai_saved = (
+                supabase.table("messages")
+                .insert(
+                    {
+                        "room_id": room_id,
+                        "user_id": None,
+                        "content": error_msg,
+                        "is_ai_response": True,
+                    }
+                )
+                .execute()
+            )
+            ai_msg = ai_saved.data[0] if ai_saved.data else None
+            if ai_msg:
+                await event_manager.broadcast(
+                    room_id, {"type": "new_message", "message": ai_msg}
+                )
 
     return result

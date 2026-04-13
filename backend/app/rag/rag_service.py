@@ -1,4 +1,5 @@
 import asyncio
+import logging
 import time
 from app.core.supabase import supabase
 from app.core.openrouter import openrouter_client
@@ -6,6 +7,8 @@ from app.core.config import settings
 from app.core import cache
 from app.rag.vector_store import vector_store
 from app.services.session_context import get_session, update_session
+
+logger = logging.getLogger(__name__)
 
 US_ROOM_CONTEXT_LIMIT = 30
 
@@ -17,13 +20,7 @@ def _get_room_type(room_id: str) -> str | None:
     cached = cache.get(cache_key)
     if cached is not None:
         return cached
-    room = (
-        supabase.table("rooms")
-        .select("type")
-        .eq("id", room_id)
-        .single()
-        .execute()
-    )
+    room = supabase.table("rooms").select("type").eq("id", room_id).single().execute()
     result = room.data["type"] if room.data else None
     if result:
         cache.set(cache_key, result, ttl=600)  # Room type never changes
@@ -34,7 +31,9 @@ def _get_us_room_context(room_id: str) -> list[dict]:
     """Fetch recent messages from ALL users in a Us Room (from DB, not Redis)."""
     result = (
         supabase.table("messages")
-        .select("user_id, content, is_ai_response, profiles!messages_user_id_fkey(display_name)")
+        .select(
+            "user_id, content, is_ai_response, profiles!messages_user_id_fkey(display_name)"
+        )
         .eq("room_id", room_id)
         .order("created_at", desc=True)
         .limit(US_ROOM_CONTEXT_LIMIT)
@@ -107,10 +106,14 @@ async def generate_response(
             return _get_us_room_context(room_id)
         return await get_session(room_id, user_id)
 
-    session_messages, knowledge_chunks = await asyncio.gather(
-        _get_context(),
-        vector_store.search(user_message, room_type=room_type),
-    )
+    try:
+        session_messages, knowledge_chunks = await asyncio.gather(
+            _get_context(),
+            vector_store.search(user_message, room_type=room_type),
+        )
+    except Exception as e:
+        logger.exception(f"Context/knowledge retrieval failed for room {room_id}: {e}")
+        raise
     context = "\n\n---\n\n".join(chunk["content"] for chunk in knowledge_chunks)
 
     # 3. Build messages with room-type system prompt (cached)
@@ -124,10 +127,14 @@ async def generate_response(
     messages.append({"role": "user", "content": user_message})
 
     # 5. Call OpenRouter
-    completion = await openrouter_client.chat.completions.create(
-        model=settings.OPENROUTER_MODEL,
-        messages=messages,
-    )
+    try:
+        completion = await openrouter_client.chat.completions.create(
+            model=settings.OPENROUTER_MODEL,
+            messages=messages,
+        )
+    except Exception as e:
+        logger.exception(f"OpenRouter API call failed: {e}")
+        raise
 
     ai_response = completion.choices[0].message.content or ""
     tokens_used = completion.usage.total_tokens if completion.usage else 0
@@ -172,9 +179,7 @@ async def generate_response(
     }
 
 
-async def generate_response_stream(
-    room_id: str, user_id: str, user_message: str
-):
+async def generate_response_stream(room_id: str, user_id: str, user_message: str):
     """Stream AI response token-by-token via SSE. Users see first token in ~200ms
     instead of waiting 3-5s for the full response."""
     start = time.time()
@@ -185,10 +190,17 @@ async def generate_response_stream(
             return _get_us_room_context(room_id)
         return await get_session(room_id, user_id)
 
-    session_messages, knowledge_chunks = await asyncio.gather(
-        _get_context(),
-        vector_store.search(user_message, room_type=room_type),
-    )
+    try:
+        session_messages, knowledge_chunks = await asyncio.gather(
+            _get_context(),
+            vector_store.search(user_message, room_type=room_type),
+        )
+    except Exception as e:
+        logger.exception(
+            f"Stream context/knowledge retrieval failed for room {room_id}: {e}"
+        )
+        raise
+
     context = "\n\n---\n\n".join(chunk["content"] for chunk in knowledge_chunks)
 
     system_prompt = _get_system_prompt(room_id, room_type=room_type)
@@ -201,11 +213,15 @@ async def generate_response_stream(
     messages.append({"role": "user", "content": user_message})
 
     # Stream from OpenRouter
-    stream = await openrouter_client.chat.completions.create(
-        model=settings.OPENROUTER_MODEL,
-        messages=messages,
-        stream=True,
-    )
+    try:
+        stream = await openrouter_client.chat.completions.create(
+            model=settings.OPENROUTER_MODEL,
+            messages=messages,
+            stream=True,
+        )
+    except Exception as e:
+        logger.exception(f"OpenRouter streaming API call failed: {e}")
+        raise
 
     full_response = []
 

@@ -117,8 +117,17 @@ export function useChat(roomId: string, roomType: "me" | "coach" = "me") {
 
             // Tokens are JSON-encoded strings from the backend
             try {
-              accumulated += JSON.parse(payload);
-            } catch {
+              const parsed = JSON.parse(payload);
+              // Check if backend sent an error event
+              if (parsed && typeof parsed === "object" && parsed.error) {
+                throw new Error(parsed.error);
+              }
+              accumulated += parsed;
+            } catch (parseErr) {
+              // If it's a stream error from backend, re-throw to trigger fallback
+              if (parseErr instanceof Error && parseErr.message && !parseErr.message.includes("JSON")) {
+                throw parseErr;
+              }
               accumulated += payload;
             }
 
@@ -152,6 +161,22 @@ export function useChat(roomId: string, roomType: "me" | "coach" = "me") {
               }
             );
           }
+        }
+        // If stream ended without yielding any tokens, fall back to non-streaming
+        if (firstToken && accumulated === "") {
+          const result = await api.post<{ response: string }>(
+            `${prefix}/messages`,
+            { content }
+          );
+          queryClient.setQueryData<{ messages: ChatMessage[] }>(
+            ["session", roomType, roomId],
+            (old) => ({
+              messages: [
+                ...(old?.messages ?? []),
+                { role: "assistant", content: result.response },
+              ],
+            })
+          );
         }
       } catch (err) {
         if ((err as Error).name === "AbortError") return;
