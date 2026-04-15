@@ -39,15 +39,17 @@ class CheckoutRequest(BaseModel):
 
 
 @router.post("/checkout")
-async def create_checkout(body: CheckoutRequest, user: dict = Depends(get_current_user)):
+async def create_checkout(
+    body: CheckoutRequest, user: dict = Depends(get_current_user)
+):
     _require_stripe()
     try:
         session = stripe.checkout.Session.create(
             mode="subscription",
             payment_method_types=["card"],
             line_items=[{"price": body.price_id, "quantity": 1}],
-            success_url=f"{settings.FRONTEND_URL}/subscriptions?success=true",
-            cancel_url=f"{settings.FRONTEND_URL}/subscriptions?cancelled=true",
+            success_url=f"{settings.frontend_origin}/subscriptions?success=true",
+            cancel_url=f"{settings.frontend_origin}/subscriptions?cancelled=true",
             metadata={"user_id": user["id"], "plan_id": body.plan_id},
         )
         return {"checkout_url": session.url}

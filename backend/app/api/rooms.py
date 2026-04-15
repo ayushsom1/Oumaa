@@ -360,8 +360,9 @@ async def invite_to_room(
     # Send invitation email
     from app.services.email_service import send_invitation_email
 
-    frontend_url = settings.FRONTEND_URL.split(",")[0].strip()
-    room_link = f"{frontend_url}/rooms/{room_id}?invite={invitation['token']}"
+    room_link = (
+        f"{settings.frontend_origin}/rooms/{room_id}?invite={invitation['token']}"
+    )
     send_invitation_email(body.email, room_link)
 
     # Push real-time notification to invited user if they exist

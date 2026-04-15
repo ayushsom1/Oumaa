@@ -1,3 +1,4 @@
+from functools import cached_property
 from pydantic_settings import BaseSettings
 
 
@@ -35,6 +36,21 @@ class Settings(BaseSettings):
     SENTRY_DSN: str = ""
     SENTRY_ENVIRONMENT: str = "development"
     SENTRY_TRACES_SAMPLE_RATE: float = 0.2
+
+    @cached_property
+    def frontend_origin(self) -> str:
+        """Primary frontend origin for redirects (Stripe, emails, etc.).
+
+        FRONTEND_URL may be comma-separated for CORS (e.g.
+        "https://oumaa.com,https://www.oumaa.com"). This always returns the
+        first origin, which should be the canonical one.
+        """
+        return self.FRONTEND_URL.split(",")[0].strip()
+
+    @cached_property
+    def allowed_origins(self) -> list[str]:
+        """All allowed CORS origins parsed from FRONTEND_URL."""
+        return [o.strip() for o in self.FRONTEND_URL.split(",") if o.strip()]
 
     model_config = {"env_file": ".env", "extra": "ignore"}
 
